@@ -84,6 +84,24 @@ python3 tools/gen_resources.py .          # rewrites resources/
 python3 tools/preview.py docs/preview.png  # layout mock
 ```
 
+## Next: fenix 9 Pro 51mm (AMOLED)
+
+The owner's watch is a **fenix 9 Pro 51mm AMOLED**, which this face doesn't
+target yet. To support it:
+
+1. **Device id.** Third-party projects list `fenix9pro51mm` (466x466
+   AMOLED). Confirm it in the SDK Manager, then add it to `manifest.xml`.
+   The layout is in screen fractions, so it scales without changes.
+2. **Always-on mode.** In `onEnterSleep`, when
+   `System.getDeviceSettings().requiresBurnInProtection` is true, draw a
+   minimal face: time (plus the date, if it fits). Keep it under about 10% of
+   pixels lit, and shift it a few pixels each minute so no pixel stays on too
+   long.
+3. **Seconds.** AMOLED watches skip `onPartialUpdate` in low-power mode, so
+   show seconds only while the watch is awake.
+4. Check the low-power view in the simulator's burn-in / heat-map view before
+   installing.
+
 ## Known limits
 
 - **AMOLED fenix 8 models aren't supported.** They need a separate burn-in-safe
