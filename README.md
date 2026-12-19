@@ -2,22 +2,27 @@
 
 Connect IQ watch faces and a bike data field.
 
+Everything is in [FenixFace](FenixFace/), built with `FenixFace/tools/build.sh`
+(see [its README](FenixFace/README.md)):
+
 | Folder | Devices | What it is |
 |---|---|---|
-| [Ridgeline](ridgeline/) | fenix 8 Solar 47mm / 51mm | Stock-fenix-style layout; every data slot is picked on the watch. A self-contained project |
-| [FenixFace](FenixFace/) | fēnix 9 Pro 51mm (also builds for the fēnix 8 AMOLED) | Crest, Massif, Ridge and Titan (in active use) plus Alpine, Summit and Meridian, on a shared engine, and the Ride data field for the Edge 850. Built with `FenixFace/tools/build.sh`; see [its README](FenixFace/README.md) |
+| `crest/`, `massif/`, `ridge/`, `titan/` | fēnix 9 Pro 51mm | The faces in use, on the shared engine |
+| `alpine/`, `summit/`, `meridian/` | fēnix 8 / 9 | Earlier faces on the shared engine, no longer developed |
+| [`ridgeline/`](FenixFace/ridgeline/) | fenix 8 Solar 47mm / 51mm | Stock-fenix-style layout; every data slot is picked on the watch. Its own code, not the shared engine |
+| `ride/`, `ride2/` | Edge 850 | The Ride bike data field |
 
-<img src="ridgeline/docs/preview.png" width="300" alt="Ridgeline layout mock">
+<img src="FenixFace/ridgeline/docs/preview.png" width="300" alt="Ridgeline layout mock">
 
 ## Building any face
 
-1. Install the Connect IQ SDK and the Monkey C extension for VS Code, and
-   download the fenix 8 devices in the SDK Manager.
-2. Open the face's folder in VS Code and run **Monkey C: Build for Device**.
-3. Copy the `.prg` into `GARMIN/APPS` on the watch. The fenix 8 connects as an
-   MTP device: on a Mac use OpenMTP, and quit Garmin Express first.
-
-Each face's README has the details.
+1. Install Java 17 and the Connect IQ SDK, and download the devices in the
+   SDK Manager ([FenixFace/README.md](FenixFace/README.md) has the steps).
+2. From `FenixFace/`, run `tools/build.sh prg <face> <device>`, for example
+   `tools/build.sh prg crest fenix9pro51mm`. `tools/build.sh run ...` opens it
+   in the simulator instead.
+3. Copy the `.prg` into `GARMIN/Apps` on the watch over MTP
+   (`FenixFace/tools/dev/README.md`).
 
 ## Signing key
 

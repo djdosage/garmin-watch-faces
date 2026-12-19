@@ -11,6 +11,8 @@
 #   tools/build.sh prg titan fenix9pro51mm   Titan (built for the fēnix 9 Pro 51mm only)
 #   tools/build.sh prg ride edge850        the Ride data field for the Edge 850 (sideload only)
 #   tools/build.sh prg ride2 edge850       Ride 2, its second half for a screen shared with the map
+#   tools/build.sh run ridgeline fenix8solar51mm   Ridgeline (its own code, not the shared engine;
+#                                                  fēnix 8 Solar only until it has an AMOLED always-on view)
 #
 # Needs Java 17 and the Connect IQ SDK (see README.md). Default device: fenix847mm.
 set -euo pipefail
@@ -28,18 +30,20 @@ device="${3:-fenix847mm}"
 
 ALL="alpine ridge summit massif meridian crest"
 WATCHES="fenix847mm fenix9pro51mm"   # fēnix 8 51mm (shares the 47mm build) and fēnix 9 Pro 51mm
-name_of() { case "$1" in alpine) echo Alpine ;; ridge) echo Ridge ;; summit) echo Summit ;; massif) echo Massif ;; meridian) echo Meridian ;; crest) echo Crest ;; titan) echo Titan ;; ride) echo Ride ;; ride2) echo Ride2 ;; *) echo "unknown face: $1" >&2; exit 1 ;; esac; }
+# Type-check level: strict for the shared-engine faces, gradual for Ridgeline, whose code isn't typed.
+level_of() { case "$1" in ridgeline) echo 1 ;; *) echo 3 ;; esac; }
+name_of() { case "$1" in alpine) echo Alpine ;; ridge) echo Ridge ;; summit) echo Summit ;; massif) echo Massif ;; meridian) echo Meridian ;; crest) echo Crest ;; titan) echo Titan ;; ride) echo Ride ;; ride2) echo Ride2 ;; ridgeline) echo Ridgeline ;; *) echo "unknown face: $1" >&2; exit 1 ;; esac; }
 
 case "$cmd" in
     run)
         name=$(name_of "$face"); cd "$ROOT/$face"; mkdir -p bin
-        "$SDK/bin/monkeyc" -f monkey.jungle -d "$device" -l 3 -y "$KEY" -o "bin/$name.prg"
+        "$SDK/bin/monkeyc" -f monkey.jungle -d "$device" -l "$(level_of "$face")" -y "$KEY" -o "bin/$name.prg"
         pgrep -f "ConnectIQ.app/Contents/MacOS/simulator" >/dev/null || { open "$SDK/bin/ConnectIQ.app"; sleep 6; }
         "$SDK/bin/monkeydo" "bin/$name.prg" "$device"
         ;;
     prg)
         name=$(name_of "$face"); cd "$ROOT/$face"; mkdir -p bin/release
-        "$SDK/bin/monkeyc" -f monkey.jungle -d "$device" -r -l 3 -y "$KEY" -o "bin/release/$name-$device.prg"
+        "$SDK/bin/monkeyc" -f monkey.jungle -d "$device" -r -l "$(level_of "$face")" -y "$KEY" -o "bin/release/$name-$device.prg"
         echo "$ROOT/$face/bin/release/$name-$device.prg"
         ;;
     watches)
@@ -53,7 +57,7 @@ case "$cmd" in
         mkdir -p "$ROOT/dist"
         for f in $faces; do
             name=$(name_of "$f"); cd "$ROOT/$f"
-            "$SDK/bin/monkeyc" -e -f monkey.jungle -r -l 3 -y "$KEY" -o "$ROOT/dist/$name.iq"
+            "$SDK/bin/monkeyc" -e -f monkey.jungle -r -l "$(level_of "$f")" -y "$KEY" -o "$ROOT/dist/$name.iq"
             echo "$ROOT/dist/$name.iq"
         done
         ;;
@@ -64,7 +68,7 @@ case "$cmd" in
         trap 'python3 "$ROOT/tools/make_manifests.py" >/dev/null' EXIT   # always restore production ids
         for f in $faces; do
             name=$(name_of "$f"); cd "$ROOT/$f"
-            "$SDK/bin/monkeyc" -e -f monkey.jungle -r -l 3 -y "$KEY" -o "$ROOT/dist/beta/$name-beta.iq"
+            "$SDK/bin/monkeyc" -e -f monkey.jungle -r -l "$(level_of "$f")" -y "$KEY" -o "$ROOT/dist/beta/$name-beta.iq"
             echo "$ROOT/dist/beta/$name-beta.iq"
         done
         ;;

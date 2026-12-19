@@ -2,7 +2,8 @@
 # Runtime smoke test: build each face for one device per screen size, run it in the
 # simulator for a few seconds, and report any crash in the simulator output.
 #   smoke.sh <project-root> [face ...]      (default: every face)
-# Runs on my two watches; DEVICES="fr255s fenix7s ..." to test other screens.
+# Runs on my two watches; DEVICES="fr255s fenix7s ..." to test other screens
+# (Ridgeline: DEVICES=fenix8solar51mm, the only watch it targets so far).
 ROOT="$1"; shift
 FACES="${*:-alpine ridge summit massif meridian crest}"
 SDK="$(cat "$HOME/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg")"
@@ -11,7 +12,7 @@ OUT=${SCRATCH:-/tmp/faces-scratch}/smoke
 mkdir -p "$OUT"
 for face in $FACES; do
   for dev in ${DEVICES:-fenix847mm fenix9pro51mm}; do
-    (cd "$ROOT/$face" && "$SDK/bin/monkeyc" -f monkey.jungle -d $dev -l 3 -y "$ROOT/developer_key.der" -o "$OUT/$face-$dev.prg" > "$OUT/$face-$dev.build.log" 2>&1) || { echo "$face $dev: BUILD FAILED"; tail -5 "$OUT/$face-$dev.build.log"; continue; }
+    (cd "$ROOT/$face" && "$SDK/bin/monkeyc" -f monkey.jungle -d $dev -l $( [ "$face" = ridgeline ] && echo 1 || echo 3 ) -y "$ROOT/developer_key.der" -o "$OUT/$face-$dev.prg" > "$OUT/$face-$dev.build.log" 2>&1) || { echo "$face $dev: BUILD FAILED"; tail -5 "$OUT/$face-$dev.build.log"; continue; }
     pkill -f MonkeyDoDeux; sleep 1
     "$SDK/bin/monkeydo" "$OUT/$face-$dev.prg" $dev > "$OUT/$face-$dev.run.log" 2>&1 &
     sleep 9

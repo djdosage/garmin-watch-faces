@@ -26,10 +26,17 @@ you've built a face before).
 **VS Code:** open this folder, then Command Palette, **Monkey C: Build for
 Device**, and pick `fenix8solar51mm` or `fenix8solar47mm`.
 
-**Command line:**
+**Command line:** Ridgeline lives in the FenixFace project, so from `FenixFace/`:
 
 ```sh
-monkeyc -d fenix8solar51mm -f monkey.jungle -o bin/Ridgeline.prg -y /path/to/developer_key.der -w
+tools/build.sh run ridgeline fenix8solar51mm   # build and open in the simulator
+tools/build.sh prg ridgeline fenix8solar51mm   # release .prg in ridgeline/bin/release/
+```
+
+Or by hand, from this folder:
+
+```sh
+monkeyc -d fenix8solar51mm -f monkey.jungle -o bin/Ridgeline.prg -y ../developer_key.der -w
 ```
 
 To try it in the simulator first: `monkeydo bin/Ridgeline.prg fenix8solar51mm`.

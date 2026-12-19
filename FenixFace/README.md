@@ -1,6 +1,6 @@
 # Garmin watch faces
 
-Seven Connect IQ watch faces built on one shared engine:
+Seven Connect IQ watch faces built on one shared engine, plus Ridgeline (its own code) and the Ride data field for the Edge 850:
 
 - **Alpine**: a calm digital face with a battery arc, the date and weather, a big two-weight time, Body Battery and stress bars, one row of stats, and a steps arc.
 - **Ridge**: a dense ring-based face. Six goal rings (three above the clock, three below), two readouts on each side of a single-weight clock, and a history band (7-day steps, 4-hour heart rate or 24-hour Body Battery).
@@ -9,6 +9,7 @@ Seven Connect IQ watch faces built on one shared engine:
 - **Meridian**: hour, minute and second hands over three sub-dials, inside a finely ticked ring that carries two gauges.
 - **Titan** (fēnix 9 Pro 51mm only, sideload): matched to a fēnix 9 render (`store/fenix/reference.png`). A big square silver-and-white time between two steel bays, ticked gauges that follow the dial then run flat along the bays (steps, floors, Body Battery, stress), a ticked heart-rate ring, the date above and battery + notifications below. Its static surfaces are one dithered bitmap from `tools/make_titan_art.py`; its square figures (the time, values, date and bottom line) are drawn from measured geometry by `tools/make_square_digits.py`.
 - **Crest** (new, not uploaded yet): a big one-line time between the Bluetooth rune and AM/PM, four arc gauges round it (steps, floors, Body Battery, stress), yesterday / today / tomorrow, active calories and notifications under the time, heart rate between the bottom gauges, and the battery as a filled cell with its %.
+- **Ridgeline** (fēnix 8 Solar 47 / 51mm for now): a stock-fēnix-style layout where every data slot is picked on the watch. Built in a cloud session and kept self-contained in `ridgeline/` (its own `Cfg`, `Fields`, `Icons` and settings menu, not the shared engine), so the shared-engine notes below don't apply to it. It needs an AMOLED always-on view before it can go on the fēnix 9 Pro (see `ridgeline/README.md`).
 
 Massif, Meridian and Crest are built as surfaces on the round dial (shapes run edge to edge and end on its curve) and let you choose a colour for every data element.
 
@@ -26,7 +27,8 @@ All faces:
 | `shared/source/` | Engine: `FaceBase` (layout building blocks, settings, always-on, touch zones), `Metric` (every data field: reading, formatting, icon, Garmin page), `Icons` (every face's icons, drawn from the shared Material Symbols icon fonts), `Palette`, `FaceDelegate` |
 | `kit/source/` | `FaceKit`: what Massif, Meridian and Crest add to the engine (shaded panels, edge-to-edge stripes trimmed to the dial, gradient text, per-element colours, icon + value pairs) |
 | `shared/resources/` | Settings labels shared by every face |
-| `alpine/`, `ridge/`, `summit/`, `massif/`, `meridian/`, `crest/` | Each face: `manifest.xml`, `monkey.jungle`, its layout (`source/*View.mc`), settings, icon and fonts per screen size |
+| `alpine/`, `ridge/`, `summit/`, `massif/`, `meridian/`, `crest/`, `titan/` | Each face: `manifest.xml`, `monkey.jungle`, its layout (`source/*View.mc`), settings, icon and fonts per screen size |
+| `ridgeline/` | Ridgeline, a self-contained project: hand-written manifest, its own resource generator in `ridgeline/tools/` |
 | `tools/` | Generators and the build script (below) |
 | `store/<face>/` | Store listing text, store icon, screenshots |
 | `dist/` | Exported store packages (`.iq`) |
