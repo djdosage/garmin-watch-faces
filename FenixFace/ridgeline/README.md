@@ -8,7 +8,8 @@ other FenixFace faces use.
 <img src="../docs/previews/ridgeline.png" width="300" alt="Ridgeline on the fēnix 9 Pro 51mm">
 
 A simulator capture on the fēnix 9 Pro 51mm with sample data. `docs/preview.png`
-is the original layout mock (rendered by `tools/preview.py` with stand-in fonts):
+is the original layout mock (rendered by `tools/preview.py` with stand-in fonts).
+The slots:
 
 ```
       ╭──── gauge ────╮ ╭──── gauge ────╮
