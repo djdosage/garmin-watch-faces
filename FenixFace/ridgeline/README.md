@@ -5,10 +5,10 @@ A watch face for the **fēnix 9 Pro 51mm (AMOLED)** and the **fenix 8 Solar
 slot changeable on the watch. Its icons are the shared Material Symbols set the
 other FenixFace faces use.
 
-<img src="docs/preview.png" width="300" alt="Ridgeline layout mock">
+<img src="../docs/previews/ridgeline.png" width="300" alt="Ridgeline on the fēnix 9 Pro 51mm">
 
-The image is a mock rendered by `tools/preview.py` from the same layout
-numbers, with stand-in fonts. It is not a simulator screenshot.
+A simulator capture on the fēnix 9 Pro 51mm with sample data. `docs/preview.png`
+is the original layout mock (rendered by `tools/preview.py` with stand-in fonts):
 
 ```
       ╭──── gauge ────╮ ╭──── gauge ────╮
