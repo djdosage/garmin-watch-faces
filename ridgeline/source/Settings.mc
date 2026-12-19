@@ -73,7 +73,7 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item) {
         var id = item.getId();
         if (id.equals("seconds")) {
-            Cfg.setSeconds(item.isEnabled());
+            Cfg.setSeconds((item as WatchUi.ToggleMenuItem).isEnabled());
             return;
         }
         var isAccent = id.equals("accent");
