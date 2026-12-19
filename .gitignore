@@ -1,0 +1,19 @@
+# Build output
+bin/
+*.prg
+*.iq
+*.prg.debug.xml
+gen/
+mir/
+internal-mir/
+external-mir/
+
+# Signing keys: never commit these. Back them up somewhere else.
+*.der
+*.pem
+developer_key*
+
+# Editors / OS
+.vscode/
+.DS_Store
+__pycache__/

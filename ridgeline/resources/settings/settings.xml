@@ -1,0 +1,176 @@
+<settings>
+    <setting propertyKey="@Properties.gaugeL" title="@Strings.S_gaugeL">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.F0</listEntry>
+            <listEntry value="6">@Strings.F6</listEntry>
+            <listEntry value="7">@Strings.F7</listEntry>
+            <listEntry value="1">@Strings.F1</listEntry>
+            <listEntry value="3">@Strings.F3</listEntry>
+            <listEntry value="2">@Strings.F2</listEntry>
+            <listEntry value="8">@Strings.F8</listEntry>
+            <listEntry value="4">@Strings.F4</listEntry>
+            <listEntry value="5">@Strings.F5</listEntry>
+            <listEntry value="9">@Strings.F9</listEntry>
+            <listEntry value="10">@Strings.F10</listEntry>
+            <listEntry value="12">@Strings.F12</listEntry>
+            <listEntry value="13">@Strings.F13</listEntry>
+            <listEntry value="14">@Strings.F14</listEntry>
+            <listEntry value="11">@Strings.F11</listEntry>
+            <listEntry value="15">@Strings.F15</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.gaugeR" title="@Strings.S_gaugeR">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.F0</listEntry>
+            <listEntry value="6">@Strings.F6</listEntry>
+            <listEntry value="7">@Strings.F7</listEntry>
+            <listEntry value="1">@Strings.F1</listEntry>
+            <listEntry value="3">@Strings.F3</listEntry>
+            <listEntry value="2">@Strings.F2</listEntry>
+            <listEntry value="8">@Strings.F8</listEntry>
+            <listEntry value="4">@Strings.F4</listEntry>
+            <listEntry value="5">@Strings.F5</listEntry>
+            <listEntry value="9">@Strings.F9</listEntry>
+            <listEntry value="10">@Strings.F10</listEntry>
+            <listEntry value="12">@Strings.F12</listEntry>
+            <listEntry value="13">@Strings.F13</listEntry>
+            <listEntry value="14">@Strings.F14</listEntry>
+            <listEntry value="11">@Strings.F11</listEntry>
+            <listEntry value="15">@Strings.F15</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.infoL" title="@Strings.S_infoL">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.F0</listEntry>
+            <listEntry value="6">@Strings.F6</listEntry>
+            <listEntry value="7">@Strings.F7</listEntry>
+            <listEntry value="1">@Strings.F1</listEntry>
+            <listEntry value="3">@Strings.F3</listEntry>
+            <listEntry value="2">@Strings.F2</listEntry>
+            <listEntry value="8">@Strings.F8</listEntry>
+            <listEntry value="4">@Strings.F4</listEntry>
+            <listEntry value="5">@Strings.F5</listEntry>
+            <listEntry value="9">@Strings.F9</listEntry>
+            <listEntry value="10">@Strings.F10</listEntry>
+            <listEntry value="12">@Strings.F12</listEntry>
+            <listEntry value="13">@Strings.F13</listEntry>
+            <listEntry value="14">@Strings.F14</listEntry>
+            <listEntry value="11">@Strings.F11</listEntry>
+            <listEntry value="15">@Strings.F15</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.infoR" title="@Strings.S_infoR">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.F0</listEntry>
+            <listEntry value="6">@Strings.F6</listEntry>
+            <listEntry value="7">@Strings.F7</listEntry>
+            <listEntry value="1">@Strings.F1</listEntry>
+            <listEntry value="3">@Strings.F3</listEntry>
+            <listEntry value="2">@Strings.F2</listEntry>
+            <listEntry value="8">@Strings.F8</listEntry>
+            <listEntry value="4">@Strings.F4</listEntry>
+            <listEntry value="5">@Strings.F5</listEntry>
+            <listEntry value="9">@Strings.F9</listEntry>
+            <listEntry value="10">@Strings.F10</listEntry>
+            <listEntry value="12">@Strings.F12</listEntry>
+            <listEntry value="13">@Strings.F13</listEntry>
+            <listEntry value="14">@Strings.F14</listEntry>
+            <listEntry value="11">@Strings.F11</listEntry>
+            <listEntry value="15">@Strings.F15</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.ring" title="@Strings.S_ring">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.F0</listEntry>
+            <listEntry value="6">@Strings.F6</listEntry>
+            <listEntry value="7">@Strings.F7</listEntry>
+            <listEntry value="1">@Strings.F1</listEntry>
+            <listEntry value="3">@Strings.F3</listEntry>
+            <listEntry value="2">@Strings.F2</listEntry>
+            <listEntry value="8">@Strings.F8</listEntry>
+            <listEntry value="4">@Strings.F4</listEntry>
+            <listEntry value="5">@Strings.F5</listEntry>
+            <listEntry value="9">@Strings.F9</listEntry>
+            <listEntry value="10">@Strings.F10</listEntry>
+            <listEntry value="12">@Strings.F12</listEntry>
+            <listEntry value="13">@Strings.F13</listEntry>
+            <listEntry value="14">@Strings.F14</listEntry>
+            <listEntry value="11">@Strings.F11</listEntry>
+            <listEntry value="15">@Strings.F15</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.label" title="@Strings.S_label">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.F0</listEntry>
+            <listEntry value="6">@Strings.F6</listEntry>
+            <listEntry value="7">@Strings.F7</listEntry>
+            <listEntry value="1">@Strings.F1</listEntry>
+            <listEntry value="3">@Strings.F3</listEntry>
+            <listEntry value="2">@Strings.F2</listEntry>
+            <listEntry value="8">@Strings.F8</listEntry>
+            <listEntry value="4">@Strings.F4</listEntry>
+            <listEntry value="5">@Strings.F5</listEntry>
+            <listEntry value="9">@Strings.F9</listEntry>
+            <listEntry value="10">@Strings.F10</listEntry>
+            <listEntry value="12">@Strings.F12</listEntry>
+            <listEntry value="13">@Strings.F13</listEntry>
+            <listEntry value="14">@Strings.F14</listEntry>
+            <listEntry value="11">@Strings.F11</listEntry>
+            <listEntry value="15">@Strings.F15</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.chartL" title="@Strings.S_chartL">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.F0</listEntry>
+            <listEntry value="6">@Strings.F6</listEntry>
+            <listEntry value="7">@Strings.F7</listEntry>
+            <listEntry value="8">@Strings.F8</listEntry>
+            <listEntry value="1">@Strings.F1</listEntry>
+            <listEntry value="14">@Strings.F14</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.chartR" title="@Strings.S_chartR">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.F0</listEntry>
+            <listEntry value="6">@Strings.F6</listEntry>
+            <listEntry value="7">@Strings.F7</listEntry>
+            <listEntry value="8">@Strings.F8</listEntry>
+            <listEntry value="1">@Strings.F1</listEntry>
+            <listEntry value="14">@Strings.F14</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.bottom" title="@Strings.S_bottom">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.F0</listEntry>
+            <listEntry value="6">@Strings.F6</listEntry>
+            <listEntry value="7">@Strings.F7</listEntry>
+            <listEntry value="1">@Strings.F1</listEntry>
+            <listEntry value="3">@Strings.F3</listEntry>
+            <listEntry value="2">@Strings.F2</listEntry>
+            <listEntry value="8">@Strings.F8</listEntry>
+            <listEntry value="4">@Strings.F4</listEntry>
+            <listEntry value="5">@Strings.F5</listEntry>
+            <listEntry value="9">@Strings.F9</listEntry>
+            <listEntry value="10">@Strings.F10</listEntry>
+            <listEntry value="12">@Strings.F12</listEntry>
+            <listEntry value="13">@Strings.F13</listEntry>
+            <listEntry value="14">@Strings.F14</listEntry>
+            <listEntry value="11">@Strings.F11</listEntry>
+            <listEntry value="15">@Strings.F15</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.accent" title="@Strings.Accent">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.A0</listEntry>
+            <listEntry value="1">@Strings.A1</listEntry>
+            <listEntry value="2">@Strings.A2</listEntry>
+            <listEntry value="3">@Strings.A3</listEntry>
+            <listEntry value="4">@Strings.A4</listEntry>
+            <listEntry value="5">@Strings.A5</listEntry>
+            <listEntry value="6">@Strings.A6</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.seconds" title="@Strings.Seconds">
+        <settingConfig type="boolean" />
+    </setting>
+</settings>
