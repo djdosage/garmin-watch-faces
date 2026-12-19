@@ -51,6 +51,7 @@ class RidgelineView extends WatchUi.WatchFace {
 
     var _w = 0;
     var _awake = true;
+    var _burnIn = false;   // AMOLED: the always-on view must be sparse and move
     var _fg = Graphics.COLOR_WHITE;
     var _accent = Graphics.COLOR_WHITE;
     var _timeFont = Graphics.FONT_NUMBER_HOT;
@@ -64,6 +65,8 @@ class RidgelineView extends WatchUi.WatchFace {
 
     function initialize() {
         WatchFace.initialize();
+        var ds = System.getDeviceSettings();
+        _burnIn = (ds has :requiresBurnInProtection) && ds.requiresBurnInProtection;
     }
 
     function onLayout(dc) {
@@ -100,6 +103,11 @@ class RidgelineView extends WatchUi.WatchFace {
         _accent = Cfg.accentColor();
         dc.setColor(_fg, Graphics.COLOR_BLACK);
         dc.clear();
+
+        if (_burnIn && !_awake) {
+            drawAlwaysOn(dc);
+            return;
+        }
 
         refreshCharts();
         drawRules(dc);
@@ -221,25 +229,22 @@ class RidgelineView extends WatchUi.WatchFace {
         }
     }
 
+    // AMOLED always-on (once a minute): only the time and date, dimmed, in
+    // their usual places. Everything moves up to 2 px each way, to a new spot
+    // every minute, so no pixel stays lit for long. Well under 10% of pixels.
+    function drawAlwaysOn(dc) {
+        var ct = System.getClockTime();
+        var dx = (ct.min % 5) - 2;
+        var dy = ((ct.min / 5) % 5) - 2;
+        drawClock(dc, ct, p(TIME_RIGHT_X) + dx, p(TIME_Y) + dy, Graphics.COLOR_LT_GRAY);
+        drawDateAt(dc, p(DATE_X) + dx, p(DATE_Y) + dy, Graphics.COLOR_DK_GRAY);
+    }
+
     function drawTime(dc) {
         var ct = System.getClockTime();
-        var is24 = System.getDeviceSettings().is24Hour;
-        var h = ct.hour;
-        if (!is24) {
-            h = h % 12;
-            if (h == 0) {
-                h = 12;
-            }
-        }
-        var hs = is24 ? h.format("%02d") : h.format("%d");
-        var ms = ct.min.format("%02d");
         var right = p(TIME_RIGHT_X);
         var y = p(TIME_Y);
-        var just = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
-        dc.setColor(_fg, Graphics.COLOR_TRANSPARENT);
-        var mw = dc.getTextWidthInPixels(ms, _timeFont);
-        dc.drawText(right, y, _timeFont, ms, just);
-        dc.drawText(right - mw - p(TIME_GAP), y, _timeFont, hs, just);
+        drawClock(dc, ct, right, y, _fg);
 
         // Seconds sit to the right, top-aligned with the digits.
         var th = dc.getFontHeight(_timeFont);
@@ -250,6 +255,25 @@ class RidgelineView extends WatchUi.WatchFace {
         if (Cfg.seconds && (_awake || Cfg.partialOk)) {
             drawSeconds(dc, ct.sec);
         }
+    }
+
+    // Hours and minutes, the minutes' right edge at `right`.
+    function drawClock(dc, ct, right, y, color) {
+        var is24 = System.getDeviceSettings().is24Hour;
+        var h = ct.hour;
+        if (!is24) {
+            h = h % 12;
+            if (h == 0) {
+                h = 12;
+            }
+        }
+        var hs = is24 ? h.format("%02d") : h.format("%d");
+        var ms = ct.min.format("%02d");
+        var just = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        var mw = dc.getTextWidthInPixels(ms, _timeFont);
+        dc.drawText(right, y, _timeFont, ms, just);
+        dc.drawText(right - mw - p(TIME_GAP), y, _timeFont, hs, just);
     }
 
     function drawSeconds(dc, sec) {
@@ -288,11 +312,15 @@ class RidgelineView extends WatchUi.WatchFace {
     }
 
     function drawDate(dc) {
+        drawDateAt(dc, p(DATE_X), p(DATE_Y), _fg);
+    }
+
+    function drawDateAt(dc, x, y, color) {
         var info = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
         var text = info.day_of_week.toString() + " " + info.day.toString();
         var font = fitFont(dc, text, [Graphics.FONT_SMALL, Graphics.FONT_TINY], p(0.26));
-        dc.setColor(_fg, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(p(DATE_X), p(DATE_Y), font, text, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y, font, text, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     // Graph data is cheap to draw but not to read: refresh every 5 minutes.

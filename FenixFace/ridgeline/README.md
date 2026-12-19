@@ -1,7 +1,9 @@
 # Ridgeline
 
-A watch face for the **fenix 8 Solar (47mm and 51mm, MIP)**, laid out like the
-stock fenix face, with every data slot changeable on the watch.
+A watch face for the **fēnix 9 Pro 51mm (AMOLED)** and the **fenix 8 Solar
+(47mm and 51mm, MIP)**, laid out like the stock fenix face, with every data
+slot changeable on the watch. Its icons are the shared Material Symbols set the
+other FenixFace faces use.
 
 <img src="docs/preview.png" width="300" alt="Ridgeline layout mock">
 
@@ -91,28 +93,31 @@ python3 tools/gen_resources.py .          # rewrites resources/
 python3 tools/preview.py docs/preview.png  # layout mock
 ```
 
-## Next: fenix 9 Pro 51mm (AMOLED)
+## fēnix 9 Pro 51mm (AMOLED)
 
-The owner's watch is a **fenix 9 Pro 51mm AMOLED**, which this face doesn't
-target yet. To support it:
+- **Always-on.** When the watch is lowered on an AMOLED screen
+  (`requiresBurnInProtection`), the face draws only the time and date,
+  dimmed, in their usual places, and moves them up to 2 px each way to a new
+  spot every minute. About 3% of the screen is lit (Garmin's limit is 10%).
+  The MIP fenix 8 Solar keeps the full face, with seconds.
+- **Seconds** show only while the watch is awake on AMOLED.
 
-1. **Device id.** Third-party projects list `fenix9pro51mm` (466x466
-   AMOLED). Confirm it in the SDK Manager, then add it to `manifest.xml`.
-   The layout is in screen fractions, so it scales without changes.
-2. **Always-on mode.** In `onEnterSleep`, when
-   `System.getDeviceSettings().requiresBurnInProtection` is true, draw a
-   minimal face: time (plus the date, if it fits). Keep it under about 10% of
-   pixels lit, and shift it a few pixels each minute so no pixel stays on too
-   long.
-3. **Seconds.** AMOLED watches skip `onPartialUpdate` in low-power mode, so
-   show seconds only while the watch is awake.
-4. Check the low-power view in the simulator's burn-in / heat-map view before
-   installing.
+## Icons
+
+The icons are glyphs from the shared icon fonts that `tools/make_icon_font.py`
+builds from Google's Material Symbols, one set per screen size in
+`resources-round-<size>/fonts/`. After changing the icon set, regenerate them
+from `FenixFace/`:
+
+```sh
+python3 tools/make_icon_font.py --face ridgeline
+```
 
 ## Known limits
 
-- **AMOLED fenix 8 models aren't supported.** They need a separate burn-in-safe
-  always-on mode.
+- **AMOLED fēnix 8 models aren't in the device list yet.** The always-on view
+  would work on them; they'd only need adding to `manifest.xml` and a font set
+  for their screen size.
 - **Training Readiness, HRV Status, Recovery time** aren't wired in. Third-party
   faces get limited access to these, if any.
 - **Sunrise/sunset** needs a recent location. If it shows `--`, do a short GPS

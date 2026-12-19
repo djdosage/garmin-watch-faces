@@ -3,7 +3,7 @@
 # simulator for a few seconds, and report any crash in the simulator output.
 #   smoke.sh <project-root> [face ...]      (default: every face)
 # Runs on my two watches; DEVICES="fr255s fenix7s ..." to test other screens
-# (Ridgeline: DEVICES=fenix8solar51mm, the only watch it targets so far).
+# (Ridgeline: DEVICES="fenix9pro51mm fenix8solar51mm").
 ROOT="$1"; shift
 FACES="${*:-alpine ridge summit massif meridian crest}"
 SDK="$(cat "$HOME/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg")"

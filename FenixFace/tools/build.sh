@@ -11,8 +11,8 @@
 #   tools/build.sh prg titan fenix9pro51mm   Titan (built for the fēnix 9 Pro 51mm only)
 #   tools/build.sh prg ride edge850        the Ride data field for the Edge 850 (sideload only)
 #   tools/build.sh prg ride2 edge850       Ride 2, its second half for a screen shared with the map
-#   tools/build.sh run ridgeline fenix8solar51mm   Ridgeline (its own code, not the shared engine;
-#                                                  fēnix 8 Solar only until it has an AMOLED always-on view)
+#   tools/build.sh run ridgeline fenix9pro51mm   Ridgeline (its own code, not the shared engine;
+#                                                fēnix 9 Pro 51mm and fenix 8 Solar 47/51mm)
 #
 # Needs Java 17 and the Connect IQ SDK (see README.md). Default device: fenix847mm.
 set -euo pipefail
