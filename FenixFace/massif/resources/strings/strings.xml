@@ -1,0 +1,28 @@
+<strings>
+    <string id="AppName">Massif</string>
+    <string id="Slot1Title">Headline above the time</string>
+    <string id="Slot2Title">First row: named value</string>
+    <string id="Slot3Title">First row: icon value</string>
+    <string id="Slot4Title">First row: end value</string>
+    <string id="Slot5Title">Second row: named value</string>
+    <string id="Slot6Title">Second row: icon value</string>
+    <string id="ValueColorTitle">Values colour</string>
+    <string id="ValueColor0">Light tint of the accent</string>
+    <string id="ValueColor1">White</string>
+    <string id="ValueColor2">Same as accent</string>
+    <string id="Slot1ColorTitle">Headline above the time: icon colour</string>
+    <string id="Slot2ColorTitle">First row: named value: icon colour</string>
+    <string id="Slot3ColorTitle">First row: icon value: icon colour</string>
+    <string id="Slot4ColorTitle">First row: end value: icon colour</string>
+    <string id="Slot5ColorTitle">Second row: named value: icon colour</string>
+    <string id="Slot6ColorTitle">Second row: icon value: icon colour</string>
+    <string id="ElementColor0">Automatic (follows Data colours)</string>
+    <string id="ElementColor1">Sage</string>
+    <string id="ElementColor2">Glacier</string>
+    <string id="ElementColor3">Ember</string>
+    <string id="ElementColor4">Lime</string>
+    <string id="ElementColor5">Coral</string>
+    <string id="ElementColor6">Gold</string>
+    <string id="ElementColor7">Violet</string>
+    <string id="ElementColor8">White</string>
+</strings>

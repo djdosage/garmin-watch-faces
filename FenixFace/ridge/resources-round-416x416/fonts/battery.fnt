@@ -1,0 +1,27 @@
+info face="battery" size=37 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=2,2 outline=0
+common lineHeight=37 base=37 scaleW=256 scaleH=158 pages=1 packed=0 alphaChnl=1 redChnl=0 greenChnl=0 blueChnl=0
+page id=0 file="battery.png"
+chars count=23
+char id=102 x=2 y=2 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=68 x=41 y=2 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=256 x=80 y=2 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=257 x=119 y=2 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=258 x=158 y=2 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=259 x=197 y=2 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=260 x=2 y=41 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=261 x=41 y=41 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=262 x=80 y=41 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=263 x=119 y=41 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=264 x=158 y=41 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=265 x=197 y=41 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=266 x=2 y=80 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=267 x=41 y=80 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=268 x=80 y=80 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=269 x=119 y=80 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=270 x=158 y=80 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=271 x=197 y=80 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=272 x=2 y=119 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=273 x=41 y=119 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=274 x=80 y=119 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=275 x=119 y=119 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=276 x=158 y=119 width=37 height=37 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15

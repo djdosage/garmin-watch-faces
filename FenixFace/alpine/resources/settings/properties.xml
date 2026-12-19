@@ -1,0 +1,19 @@
+<properties>
+    <property id="AccentColor" type="number">0</property>
+    <property id="HourColor" type="number">0</property>
+    <property id="LeadingZero" type="boolean">true</property>
+    <property id="ShowBluetooth" type="boolean">true</property>
+    <property id="WeatherRange" type="boolean">true</property>
+    <property id="AodStyle" type="number">0</property>
+    <property id="TopArc" type="number">5</property>
+    <property id="BottomArc" type="number">11</property>
+    <property id="GaugeLeft" type="number">9</property>
+    <property id="GaugeRight" type="number">10</property>
+    <property id="Slot1" type="number">1</property>
+    <property id="Slot2" type="number">5</property>
+    <property id="Slot3" type="number">4</property>
+    <property id="CalorieGoal" type="number">500</property>
+    <property id="RestingCalories" type="number">0</property>
+    <property id="Theme" type="number">0</property>
+    <property id="BatteryDays" type="boolean">false</property>
+</properties>

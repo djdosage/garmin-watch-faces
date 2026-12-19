@@ -1,0 +1,9 @@
+<strings>
+    <string id="AppName">Ridge</string>
+    <string id="Slot1Title">Bottom ring: left</string>
+    <string id="Slot2Title">Bottom ring: middle</string>
+    <string id="Slot3Title">Bottom ring: right</string>
+    <string id="Slot4Title">Top line: left</string>
+    <string id="Slot5Title">Top line: middle</string>
+    <string id="Slot6Title">Top line: right</string>
+</strings>

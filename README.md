@@ -1,11 +1,11 @@
 # garmin-watch-faces
 
-Connect IQ watch faces for the fenix 8 Solar (MIP). Each face is a
-self-contained Connect IQ project in its own folder.
+Connect IQ watch faces and a bike data field.
 
-| Face | Devices | What it is |
+| Folder | Devices | What it is |
 |---|---|---|
-| [Ridgeline](ridgeline/) | fenix 8 Solar 47mm / 51mm | Stock-fenix-style layout; every data slot is picked on the watch |
+| [Ridgeline](ridgeline/) | fenix 8 Solar 47mm / 51mm | Stock-fenix-style layout; every data slot is picked on the watch. A self-contained project |
+| [FenixFace](FenixFace/) | fēnix 9 Pro 51mm (also builds for the fēnix 8 AMOLED) | Crest, Massif, Ridge and Titan (in active use) plus Alpine, Summit and Meridian, on a shared engine, and the Ride data field for the Edge 850. Built with `FenixFace/tools/build.sh`; see [its README](FenixFace/README.md) |
 
 <img src="ridgeline/docs/preview.png" width="300" alt="Ridgeline layout mock">
 

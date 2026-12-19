@@ -1,0 +1,22 @@
+<strings>
+    <string id="AppName">Summit</string>
+    <string id="GaugeLeftTitle">Left bar</string>
+    <string id="GaugeRightTitle">Right bar</string>
+    <string id="Slot1Title">Left side: top</string>
+    <string id="Slot2Title">Left side: middle</string>
+    <string id="Slot3Title">Left side: bottom</string>
+    <string id="Slot4Title">Right side: top</string>
+    <string id="Slot5Title">Right side: middle</string>
+    <string id="Slot6Title">Right side: bottom</string>
+    <string id="Slot7Title">Bottom</string>
+    <string id="TimeStyleTitle">Time style</string>
+    <string id="TimeStyle0">Outlined hours, solid minutes</string>
+    <string id="TimeStyle1">Both solid</string>
+    <string id="TimeStyle2">Both outlined</string>
+    <string id="TimeStyle3">Solid hours, outlined minutes</string>
+    <string id="ValueColorTitle">Values colour</string>
+    <string id="ValueColor0">Light tint of the accent</string>
+    <string id="ValueColor1">White</string>
+    <string id="ValueColor2">Same as accent</string>
+    <string id="ShowSpokesTitle">Dividing lines</string>
+</strings>

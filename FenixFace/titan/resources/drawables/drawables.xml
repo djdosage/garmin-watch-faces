@@ -1,0 +1,5 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher_icon.png" />
+    <!-- Everything that never changes (tools/make_titan_art.py), already dithered to 16-bit colour -->
+    <bitmap id="Art" filename="art.png" dithering="none" />
+</drawables>

@@ -1,0 +1,8 @@
+project.manifest = manifest.xml
+
+# Code shared with the other faces (engine, and the round-dial kit) and their settings strings
+base.sourcePath = source;../shared/source;../kit/source
+base.resourcePath = resources;../shared/resources
+
+# Titan is built for the fēnix 9 Pro 51mm only: its fonts are rendered for 466 px
+round-466x466.resourcePath = $(base.resourcePath);resources-round-466x466
