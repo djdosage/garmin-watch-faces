@@ -184,7 +184,7 @@ module Fields {
         if (id == BODY_BATTERY) {
             secs = 12 * 3600;
         }
-        var it = oldestFirst(id, new Time.Duration(secs));
+        var it = recent(id, new Time.Duration(secs));
         if (it == null) {
             return null;
         }
@@ -195,8 +195,13 @@ module Fields {
             counts[i] = 0;
         }
         var start = Time.now().value() - secs;
+        // Newest first, capped: a dense history (e.g. after a recorded
+        // activity) must not trip the watchdog. Bucketing is by timestamp,
+        // so the cap only ever drops the oldest samples.
         var sample = it.next();
-        while (sample != null) {
+        var seen = 0;
+        while (sample != null && seen < 1000) {
+            seen = seen + 1;
             var d = sample.data;
             var when = sample.when;
             if (d != null && when != null && !(id == HEART_RATE && d <= 0)) {
@@ -309,21 +314,21 @@ module Fields {
         return sample.data;
     }
 
-    function oldestFirst(id, period) {
+    function recent(id, period) {
         if (!(Toybox has :SensorHistory)) {
             return null;
         }
         if (id == HEART_RATE && (SensorHistory has :getHeartRateHistory)) {
-            return SensorHistory.getHeartRateHistory({ :period => period, :order => SensorHistory.ORDER_OLDEST_FIRST });
+            return SensorHistory.getHeartRateHistory({ :period => period, :order => SensorHistory.ORDER_NEWEST_FIRST });
         }
         if (id == BODY_BATTERY && (SensorHistory has :getBodyBatteryHistory)) {
-            return SensorHistory.getBodyBatteryHistory({ :period => period, :order => SensorHistory.ORDER_OLDEST_FIRST });
+            return SensorHistory.getBodyBatteryHistory({ :period => period, :order => SensorHistory.ORDER_NEWEST_FIRST });
         }
         if (id == STRESS && (SensorHistory has :getStressHistory)) {
-            return SensorHistory.getStressHistory({ :period => period, :order => SensorHistory.ORDER_OLDEST_FIRST });
+            return SensorHistory.getStressHistory({ :period => period, :order => SensorHistory.ORDER_NEWEST_FIRST });
         }
         if (id == ALTITUDE && (SensorHistory has :getElevationHistory)) {
-            return SensorHistory.getElevationHistory({ :period => period, :order => SensorHistory.ORDER_OLDEST_FIRST });
+            return SensorHistory.getElevationHistory({ :period => period, :order => SensorHistory.ORDER_NEWEST_FIRST });
         }
         return null;
     }
@@ -363,9 +368,10 @@ module Fields {
     // [sunriseEpoch, sunsetEpoch] for today, recomputed every 30 minutes.
     function sunTimes() {
         var now = Time.now();
-        if (_sun != null && now.value() - _sunAt < 1800) {
+        if (now.value() - _sunAt < (_sun == null ? 300 : 1800)) {
             return _sun;
         }
+        _sunAt = now.value();
         if (!(Toybox has :Weather) || !(Weather has :getSunrise)) {
             return null;
         }
@@ -379,7 +385,6 @@ module Fields {
             return null;
         }
         _sun = [rise.value(), sunset.value()];
-        _sunAt = now.value();
         return _sun;
     }
 }

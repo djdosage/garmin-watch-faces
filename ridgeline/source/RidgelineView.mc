@@ -123,9 +123,14 @@ class RidgelineView extends WatchUi.WatchFace {
             return;
         }
         var top = _secY - _secH / 2;
-        dc.setClip(_secX, top, _secW, _secH);
+        var floor = p(INFO_RULE[3][1]) + 3;   // just under the upper rule
+        if (top < floor) {
+            top = floor;
+        }
+        var height = _secY + _secH / 2 - top;
+        dc.setClip(_secX, top, _secW, height);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.fillRectangle(_secX, top, _secW, _secH);
+        dc.fillRectangle(_secX, top, _secW, height);
         drawSeconds(dc, System.getClockTime().sec);
         dc.clearClip();
     }
@@ -362,17 +367,22 @@ class RidgelineView extends WatchUi.WatchFace {
         var chosen = null;
         // The vector face Garmin's own number fonts are cut from, if present.
         if (Graphics has :getVectorFont) {
-            var size = (TIME_INK * _w / 0.72).toNumber();
-            while (size > 20 && chosen == null) {
-                var vf = Graphics.getVectorFont({ :face => ["BionicBold", "BionicSemiBold"], :size => size });
-                if (vf == null) {
-                    break;
+            try {
+                var size = (TIME_INK * _w / 0.72).toNumber();
+                while (size > 20 && chosen == null) {
+                    var vf = Graphics.getVectorFont({ :face => ["BionicBold", "BionicSemiBold"], :size => size });
+                    if (vf == null) {
+                        break;
+                    }
+                    if (dc.getTextWidthInPixels("2359", vf) <= target) {
+                        dc.getFontHeight(vf);
+                        chosen = vf;
+                    } else {
+                        size = size - 2;
+                    }
                 }
-                if (dc.getTextWidthInPixels("2359", vf) <= target) {
-                    chosen = vf;
-                } else {
-                    size = size - 2;
-                }
+            } catch (e) {
+                chosen = null;
             }
         }
         if (chosen == null) {
