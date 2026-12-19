@@ -41,7 +41,9 @@ class RidgelineView extends WatchUi.WatchFace {
     const CHART_BOTTOM = 0.845;
     const BOTTOM_Y = 0.905;
 
-    var TOP_BRACKET = [[0.194, 0.205], [0.272, 0.268], [0.728, 0.268], [0.806, 0.205]];
+    // Starts a little down its slant from where each gauge arc ends (0.194,
+    // 0.205), so the arcs stand clear of it, as on the stock face.
+    var TOP_BRACKET = [[0.222, 0.228], [0.272, 0.268], [0.728, 0.268], [0.778, 0.228]];
     var INFO_RULE = [[0.13, 0.292], [0.57, 0.292], [0.625, 0.387], [0.90, 0.387]];
     // ends short of the ring, whose lower left reaches x 0.774 at this height
     var DATE_RULE = [[0.13, 0.708], [0.40, 0.708], [0.45, 0.63], [0.745, 0.63]];
@@ -152,7 +154,7 @@ class RidgelineView extends WatchUi.WatchFace {
         if (f != null && f[:frac] != null) {
             var span = (clamp01(f[:frac]) * 44).toNumber();
             if (span >= 1) {
-                dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(ink(f), Graphics.COLOR_TRANSPARENT);
                 if (left) {
                     dc.drawArc(c, c, r, Graphics.ARC_CLOCKWISE, 136, 136 - span);
                 } else {
@@ -185,9 +187,35 @@ class RidgelineView extends WatchUi.WatchFace {
         }
         var cx = centered ? x - total / 2 : x;
         var iconY = y - s / 8;   // text ink sits a little above its box centre
-        Fields.drawIcon(dc, f[:icon], cx + s / 2, iconY, s, _accent);
+        Fields.drawIcon(dc, f[:icon], cx + s / 2, iconY, s, ink(f));
         dc.setColor(_fg, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx + s + gap, y, font, f[:text], Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // A field's colour, for its icon and its gauge or ring. The shared rules
+    // (Metric.iconColor): a coral heart, a yellow sun for weather and
+    // sunrise/sunset, an orange flame, a grey bell. The watch battery by its
+    // level as on the other faces: green, amber at 30 %, coral at 15 %. Body
+    // Battery and stress in Garmin's level colours. Steps green, floors blue.
+    function ink(f) {
+        var m = f[:icon];
+        if (m == Metric.STEPS) {
+            return Metric.themed(Palette.GREEN);
+        }
+        if (m == Metric.FLOORS) {
+            return Metric.themed(Palette.BLUE);
+        }
+        if (m == Metric.BATTERY || m == Fields.BATTERY_DAYS) {
+            var b = System.getSystemStats().battery / 100.0;
+            return Metric.themed(b <= 0.15 ? Palette.CORAL : (b <= 0.30 ? Palette.AMBER : Palette.GREEN));
+        }
+        if ((m == Metric.BODY_BATT || m == Metric.STRESS) && f[:frac] != null) {
+            return Metric.levelInk(m, f[:frac]);
+        }
+        if (m == Fields.SOLAR) {
+            return Metric.iconColor(Metric.SUN, _accent);
+        }
+        return Metric.iconColor(m, _accent);
     }
 
     // AMOLED always-on (once a minute): only the time and date, dimmed, in
@@ -197,17 +225,18 @@ class RidgelineView extends WatchUi.WatchFace {
         var ct = System.getClockTime();
         var dx = (ct.min % 5) - 2;
         var dy = ((ct.min / 5) % 5) - 2;
-        drawClock(dc, ct, p(TIME_RIGHT_X) + dx, p(TIME_Y) + dy, Graphics.COLOR_LT_GRAY, Graphics.COLOR_DK_GRAY);
+        drawClock(dc, ct, p(TIME_RIGHT_X) + dx, p(TIME_Y) + dy, Graphics.COLOR_LT_GRAY, Graphics.COLOR_LT_GRAY, Graphics.COLOR_DK_GRAY);
         drawDateAt(dc, p(DATE_X) + dx, p(DATE_Y) + dy, Graphics.COLOR_DK_GRAY);
     }
 
     function drawTime(dc) {
-        drawClock(dc, System.getClockTime(), p(TIME_RIGHT_X), p(TIME_Y), _fg, Graphics.COLOR_LT_GRAY);
+        drawClock(dc, System.getClockTime(), p(TIME_RIGHT_X), p(TIME_Y), _accent, _fg, Graphics.COLOR_LT_GRAY);
     }
 
-    // "H:MM", its right edge at `right`, then AM or PM (12-hour clock only)
-    // to its right, top-aligned with the digits.
-    function drawClock(dc, ct, right, y, color, ampmColor) {
+    // "H:MM", its right edge at `right` (hours in hourColor, ":MM" in
+    // color), then AM or PM (12-hour clock only) to its right, top-aligned
+    // with the digits.
+    function drawClock(dc, ct, right, y, hourColor, color, ampmColor) {
         var is24 = System.getDeviceSettings().is24Hour;
         var h = ct.hour;
         if (!is24) {
@@ -218,8 +247,12 @@ class RidgelineView extends WatchUi.WatchFace {
         }
         var hs = is24 ? h.format("%02d") : h.format("%d");
         var ms = ct.min.format("%02d");
+        var just = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
+        var rest = ":" + ms;
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(right, y, _timeFont, hs + ":" + ms, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(right, y, _timeFont, rest, just);
+        dc.setColor(hourColor, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(right - dc.getTextWidthInPixels(rest, _timeFont), y, _timeFont, hs, just);
         if (!is24) {
             var th = dc.getFontHeight(_timeFont);
             var ah = dc.getFontHeight(_ampmFont);
@@ -245,7 +278,7 @@ class RidgelineView extends WatchUi.WatchFace {
         var frac = f[:frac];
         if (frac != null) {
             var span = (clamp01(frac) * 360).toNumber();
-            dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(ink(f), Graphics.COLOR_TRANSPARENT);
             if (span >= 359) {
                 dc.drawCircle(x, y, r);
             } else if (span >= 1) {
@@ -253,8 +286,7 @@ class RidgelineView extends WatchUi.WatchFace {
             }
         }
         dc.setPenWidth(1);
-        dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
-        Fields.drawIcon(dc, f[:icon], x, y - (r * 0.36).toNumber(), (r * 0.5).toNumber(), _accent);
+        Fields.drawIcon(dc, f[:icon], x, y - (r * 0.36).toNumber(), (r * 0.5).toNumber(), ink(f));
         var font = fitFont(dc, f[:text], [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], (r * 1.5).toNumber());
         dc.setColor(_fg, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y + (r * 0.32).toNumber(), font, f[:text], Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -344,6 +376,7 @@ class RidgelineView extends WatchUi.WatchFace {
 
     function pickFonts(dc) {
         Icons.screenK = _w / 454.0;   // the shared icons size themselves from this
+        Icons.cloudInk = Palette.BAR; // weather: a gold sun, a light grey cloud
         var target = TIME_MAX_W * _w;
         var chosen = null;
         // The vector face Garmin's own number fonts are cut from, if present.

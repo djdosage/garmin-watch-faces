@@ -8,5 +8,5 @@
     <property id="chartL" type="number">9</property>
     <property id="chartR" type="number">10</property>
     <property id="bottom" type="number">1</property>
-    <property id="accent" type="number">0</property>
+    <property id="accent" type="number">1</property>
 </properties>

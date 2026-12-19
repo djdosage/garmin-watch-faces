@@ -12,21 +12,22 @@ module Cfg {
     // Body Battery graph, stress graph, heart rate.
     var DEFAULTS = [5, 7, 12, 17, 100, 4, 9, 10, 1];
 
-    // 64-colour MIP palette values only.
-    var ACCENT_NAMES = ["White", "Red", "Orange", "Yellow", "Green", "Blue", "Purple"];
-    var ACCENT_COLORS = [0xFFFFFF, 0xFF0000, 0xFF5500, 0xFFAA00, 0x00FF00, 0x00AAFF, 0xAA55FF];
+    // The shared accent palette (Palette.ACCENTS), in its order. It colours
+    // the hours (and the newest bar of a heart-rate, steps or altitude graph).
+    var ACCENT_NAMES = ["Sage", "Glacier", "Ember", "Lime", "Coral", "Gold", "Violet", "White"];
+    const DEFAULT_ACCENT = 1;   // Glacier: a soft blue tint on the hours
 
     var slots = {};
-    var accent = 0;
+    var accent = DEFAULT_ACCENT;
     var dirty = true;
 
     function load() {
         for (var i = 0; i < SLOT_KEYS.size(); i++) {
             slots.put(SLOT_KEYS[i], readNumber(SLOT_KEYS[i], DEFAULTS[i]));
         }
-        accent = readNumber("accent", 0);
-        if (accent < 0 || accent >= ACCENT_COLORS.size()) {
-            accent = 0;
+        accent = readNumber("accent", DEFAULT_ACCENT);
+        if (accent < 0 || accent >= ACCENT_NAMES.size()) {
+            accent = DEFAULT_ACCENT;
         }
         dirty = true;
     }
@@ -51,7 +52,7 @@ module Cfg {
     }
 
     function accentColor() {
-        return ACCENT_COLORS[accent];
+        return Palette.ACCENTS[accent];
     }
 
     function isChart(key) {

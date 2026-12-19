@@ -75,7 +75,12 @@ steps, floors, intensity minutes, active calories, total calories, distance,
 notifications, battery %, weather, sunrise/sunset (the next one), UV index,
 altitude, this week's run and bike distance, next calendar event, training
 status, recovery time, or off. Ridgeline adds battery in days and solar
-intensity. Also: accent colour.
+intensity. Also: hours colour (the shared accent palette; Glacier by default).
+
+Colours follow the other faces (`Metric.iconColor`): a coral heart, a gold
+sun with a light grey cloud, a yellow sunrise, an orange flame, a grey bell.
+The watch battery's icon and ring go green, amber at 30 % and coral at 15 %.
+Steps are green and floors blue, icon and gauge alike.
 
 Body Battery and stress graphs are levels: each bar is on a fixed 0-100 scale
 in Garmin's colour for that level (the shared `Metric.levelInk`).

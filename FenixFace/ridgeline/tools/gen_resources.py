@@ -30,10 +30,11 @@ SLOTS = [  # key, title, default (Metric id), chart?
     ("chartR", "Graph right", 10, True),   # stress
     ("bottom", "Bottom", 1, False),        # heart rate
 ]
-ACCENTS = ["White", "Red", "Orange", "Yellow", "Green", "Blue", "Purple"]
+# The shared accent palette (Palette.ACCENTS); Glacier (1) is the default
+ACCENTS = ["Sage", "Glacier", "Ember", "Lime", "Coral", "Gold", "Violet", "White"]
 
 strings = ['<strings>', '    <string id="AppName">Ridgeline</string>',
-           '    <string id="Accent">Accent colour</string>']
+           '    <string id="Accent">Hours colour</string>']
 for i, n in FIELDS:
     strings.append(f'    <string id="F{i}">{escape(n)}</string>')
 for key, title, _, _ in SLOTS:
@@ -45,7 +46,7 @@ strings.append('</strings>')
 props = ['<properties>']
 for key, _, default, _ in SLOTS:
     props.append(f'    <property id="{key}" type="number">{default}</property>')
-props += ['    <property id="accent" type="number">0</property>',
+props += ['    <property id="accent" type="number">1</property>',
           '</properties>']
 
 settings = ['<settings>']

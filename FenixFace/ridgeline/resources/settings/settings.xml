@@ -217,6 +217,7 @@
             <listEntry value="4">@Strings.A4</listEntry>
             <listEntry value="5">@Strings.A5</listEntry>
             <listEntry value="6">@Strings.A6</listEntry>
+            <listEntry value="7">@Strings.A7</listEntry>
         </settingConfig>
     </setting>
 </settings>

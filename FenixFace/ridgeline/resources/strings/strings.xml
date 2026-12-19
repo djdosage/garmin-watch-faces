@@ -1,6 +1,6 @@
 <strings>
     <string id="AppName">Ridgeline</string>
-    <string id="Accent">Accent colour</string>
+    <string id="Accent">Hours colour</string>
     <string id="F0">Off</string>
     <string id="F1">Heart rate</string>
     <string id="F9">Body Battery</string>
@@ -33,11 +33,12 @@
     <string id="S_chartL">Graph left</string>
     <string id="S_chartR">Graph right</string>
     <string id="S_bottom">Bottom</string>
-    <string id="A0">White</string>
-    <string id="A1">Red</string>
-    <string id="A2">Orange</string>
-    <string id="A3">Yellow</string>
-    <string id="A4">Green</string>
-    <string id="A5">Blue</string>
-    <string id="A6">Purple</string>
+    <string id="A0">Sage</string>
+    <string id="A1">Glacier</string>
+    <string id="A2">Ember</string>
+    <string id="A3">Lime</string>
+    <string id="A4">Coral</string>
+    <string id="A5">Gold</string>
+    <string id="A6">Violet</string>
+    <string id="A7">White</string>
 </strings>
