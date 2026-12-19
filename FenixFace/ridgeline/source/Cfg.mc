@@ -16,8 +16,6 @@ module Cfg {
 
     var slots = {};
     var accent = 0;
-    var seconds = true;
-    var partialOk = true;
     var dirty = true;
 
     function load() {
@@ -28,7 +26,6 @@ module Cfg {
         if (accent < 0 || accent >= ACCENT_COLORS.size()) {
             accent = 0;
         }
-        seconds = readBool("seconds", true);
         dirty = true;
     }
 
@@ -51,21 +48,12 @@ module Cfg {
         write("accent", index);
     }
 
-    function setSeconds(on) {
-        seconds = on;
-        write("seconds", on);
-    }
-
     function accentColor() {
         return ACCENT_COLORS[accent];
     }
 
     function isChart(key) {
         return key.equals("chartL") || key.equals("chartR");
-    }
-
-    function disablePartial() {
-        partialOk = false;
     }
 
     // True once after any change that should rebuild the graphs.
@@ -79,17 +67,6 @@ module Cfg {
         try {
             var v = Application.Properties.getValue(key);
             if (v instanceof Lang.Number) {
-                return v;
-            }
-        } catch (e) {
-        }
-        return fallback;
-    }
-
-    function readBool(key, fallback) {
-        try {
-            var v = Application.Properties.getValue(key);
-            if (v instanceof Lang.Boolean) {
                 return v;
             }
         } catch (e) {

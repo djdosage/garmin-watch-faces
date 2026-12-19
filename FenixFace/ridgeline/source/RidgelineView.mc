@@ -24,9 +24,8 @@ class RidgelineView extends WatchUi.WatchFace {
 
     const TIME_RIGHT_X = 0.575;   // right edge of the minutes
     const TIME_Y = 0.505;
-    const TIME_MAX_W = 0.49;
+    const TIME_MAX_W = 0.52;      // widest time, "23:59"
     const TIME_INK = 0.165;       // target digit height
-    const TIME_GAP = 0.02;        // between hours and minutes
 
     const RING_X = 0.835;
     const RING_Y = 0.53;
@@ -55,11 +54,7 @@ class RidgelineView extends WatchUi.WatchFace {
     var _fg = Graphics.COLOR_WHITE;
     var _accent = Graphics.COLOR_WHITE;
     var _timeFont = Graphics.FONT_NUMBER_HOT;
-    var _secFont = Graphics.FONT_TINY;
-    var _secX = 0;
-    var _secY = 0;
-    var _secW = 0;
-    var _secH = 0;
+    var _ampmFont = Graphics.FONT_TINY;
     var _bars = {};
     var _barsAt = -100000;
 
@@ -123,24 +118,6 @@ class RidgelineView extends WatchUi.WatchFace {
         drawChart(dc, "chartL", CHART_LEFT);
         drawChart(dc, "chartR", CHART_RIGHT);
         drawField(dc, Fields.get(Cfg.slot("bottom")), p(0.5), p(BOTTOM_Y), true, p(0.30));
-    }
-
-    // Low-power mode, once a second: redraw only the seconds.
-    function onPartialUpdate(dc) {
-        if (!Cfg.seconds || !Cfg.partialOk || _secW == 0) {
-            return;
-        }
-        var top = _secY - _secH / 2;
-        var floor = p(INFO_RULE[3][1]) + 3;   // just under the upper rule
-        if (top < floor) {
-            top = floor;
-        }
-        var height = _secY + _secH / 2 - top;
-        dc.setClip(_secX, top, _secW, height);
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.fillRectangle(_secX, top, _secW, height);
-        drawSeconds(dc, System.getClockTime().sec);
-        dc.clearClip();
     }
 
     // ---- pieces ----
@@ -236,29 +213,17 @@ class RidgelineView extends WatchUi.WatchFace {
         var ct = System.getClockTime();
         var dx = (ct.min % 5) - 2;
         var dy = ((ct.min / 5) % 5) - 2;
-        drawClock(dc, ct, p(TIME_RIGHT_X) + dx, p(TIME_Y) + dy, Graphics.COLOR_LT_GRAY);
+        drawClock(dc, ct, p(TIME_RIGHT_X) + dx, p(TIME_Y) + dy, Graphics.COLOR_LT_GRAY, Graphics.COLOR_DK_GRAY);
         drawDateAt(dc, p(DATE_X) + dx, p(DATE_Y) + dy, Graphics.COLOR_DK_GRAY);
     }
 
     function drawTime(dc) {
-        var ct = System.getClockTime();
-        var right = p(TIME_RIGHT_X);
-        var y = p(TIME_Y);
-        drawClock(dc, ct, right, y, _fg);
-
-        // Seconds sit to the right, top-aligned with the digits.
-        var th = dc.getFontHeight(_timeFont);
-        _secH = dc.getFontHeight(_secFont);
-        _secW = dc.getTextWidthInPixels("88", _secFont) + 2;
-        _secX = right + p(0.018);
-        _secY = y - (th * 0.3).toNumber() + (_secH * 0.3).toNumber();
-        if (Cfg.seconds && (_awake || Cfg.partialOk)) {
-            drawSeconds(dc, ct.sec);
-        }
+        drawClock(dc, System.getClockTime(), p(TIME_RIGHT_X), p(TIME_Y), _fg, Graphics.COLOR_LT_GRAY);
     }
 
-    // Hours and minutes, the minutes' right edge at `right`.
-    function drawClock(dc, ct, right, y, color) {
+    // "H:MM", its right edge at `right`, then AM or PM (12-hour clock only)
+    // to its right, top-aligned with the digits.
+    function drawClock(dc, ct, right, y, color, ampmColor) {
         var is24 = System.getDeviceSettings().is24Hour;
         var h = ct.hour;
         if (!is24) {
@@ -269,16 +234,16 @@ class RidgelineView extends WatchUi.WatchFace {
         }
         var hs = is24 ? h.format("%02d") : h.format("%d");
         var ms = ct.min.format("%02d");
-        var just = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        var mw = dc.getTextWidthInPixels(ms, _timeFont);
-        dc.drawText(right, y, _timeFont, ms, just);
-        dc.drawText(right - mw - p(TIME_GAP), y, _timeFont, hs, just);
-    }
-
-    function drawSeconds(dc, sec) {
-        dc.setColor(_fg, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_secX, _secY, _secFont, sec.format("%02d"), Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(right, y, _timeFont, hs + ":" + ms, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (!is24) {
+            var th = dc.getFontHeight(_timeFont);
+            var ah = dc.getFontHeight(_ampmFont);
+            var ay = y - (th * 0.3).toNumber() + (ah * 0.3).toNumber();
+            dc.setColor(ampmColor, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(right + p(0.018), ay, _ampmFont, ct.hour < 12 ? "AM" : "PM",
+                        Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
     }
 
     // The circle right of the time: icon above, value below, progress ring.
@@ -391,7 +356,7 @@ class RidgelineView extends WatchUi.WatchFace {
     // ---- fonts & helpers ----
 
     function pickFonts(dc) {
-        var target = (TIME_MAX_W - TIME_GAP) * _w;
+        var target = TIME_MAX_W * _w;
         var chosen = null;
         // The vector face Garmin's own number fonts are cut from, if present.
         if (Graphics has :getVectorFont) {
@@ -402,7 +367,7 @@ class RidgelineView extends WatchUi.WatchFace {
                     if (vf == null) {
                         break;
                     }
-                    if (dc.getTextWidthInPixels("2359", vf) <= target) {
+                    if (dc.getTextWidthInPixels("23:59", vf) <= target) {
                         dc.getFontHeight(vf);
                         chosen = vf;
                     } else {
@@ -417,7 +382,7 @@ class RidgelineView extends WatchUi.WatchFace {
             var fonts = [Graphics.FONT_NUMBER_THAI_HOT, Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD];
             chosen = Graphics.FONT_NUMBER_MILD;
             for (var i = 0; i < fonts.size(); i++) {
-                if (dc.getTextWidthInPixels("2359", fonts[i]) <= target) {
+                if (dc.getTextWidthInPixels("23:59", fonts[i]) <= target) {
                     chosen = fonts[i];
                     break;
                 }
@@ -425,12 +390,12 @@ class RidgelineView extends WatchUi.WatchFace {
         }
         _timeFont = chosen;
 
-        // Bitmap font for the seconds: cheap enough for low-power updates.
-        var secFonts = [Graphics.FONT_NUMBER_MILD, Graphics.FONT_SMALL, Graphics.FONT_TINY];
-        _secFont = Graphics.FONT_TINY;
-        for (var j = 0; j < secFonts.size(); j++) {
-            if (dc.getFontHeight(secFonts[j]) <= 0.11 * _w) {
-                _secFont = secFonts[j];
+        // AM / PM: the largest text font no taller than 8% of the screen.
+        var ampmFonts = [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY];
+        _ampmFont = Graphics.FONT_XTINY;
+        for (var j = 0; j < ampmFonts.size(); j++) {
+            if (dc.getFontHeight(ampmFonts[j]) <= 0.08 * _w) {
+                _ampmFont = ampmFonts[j];
                 break;
             }
         }

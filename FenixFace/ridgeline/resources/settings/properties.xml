@@ -9,5 +9,4 @@
     <property id="chartR" type="number">1</property>
     <property id="bottom" type="number">6</property>
     <property id="accent" type="number">0</property>
-    <property id="seconds" type="boolean">true</property>
 </properties>

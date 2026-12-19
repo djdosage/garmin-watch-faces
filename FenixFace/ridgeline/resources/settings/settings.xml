@@ -170,7 +170,4 @@
             <listEntry value="6">@Strings.A6</listEntry>
         </settingConfig>
     </setting>
-    <setting propertyKey="@Properties.seconds" title="@Strings.Seconds">
-        <settingConfig type="boolean" />
-    </setting>
 </settings>

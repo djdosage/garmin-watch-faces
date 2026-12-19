@@ -59,7 +59,6 @@ module SettingsMenu {
             menu.addItem(new WatchUi.MenuItem(Cfg.SLOT_NAMES[i], Fields.name(Cfg.slot(key)), key, null));
         }
         menu.addItem(new WatchUi.MenuItem("Accent", Cfg.ACCENT_NAMES[Cfg.accent], "accent", null));
-        menu.addItem(new WatchUi.ToggleMenuItem("Seconds", null, "seconds", Cfg.seconds, null));
         WatchUi.pushView(menu, new SettingsMenuDelegate(), WatchUi.SLIDE_IMMEDIATE);
     }
 }
@@ -72,10 +71,6 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item) {
         var id = item.getId();
-        if (id.equals("seconds")) {
-            Cfg.setSeconds((item as WatchUi.ToggleMenuItem).isEnabled());
-            return;
-        }
         var isAccent = id.equals("accent");
         var options = Fields.ALL;
         if (isAccent) {

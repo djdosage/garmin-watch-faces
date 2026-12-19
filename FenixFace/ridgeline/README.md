@@ -71,7 +71,7 @@ slot opens a list; pick a field and it saves immediately.
 
 Fields: heart rate, Body Battery, steps, intensity minutes, calories, stress,
 floors, distance, battery %, battery days, weather, sunrise/sunset, altitude,
-notifications, solar intensity, or off. Also: accent colour, and seconds on/off.
+notifications, solar intensity, or off. Also: accent colour.
 
 The phone apps can't change these settings for a sideloaded or beta copy.
 Use the watch menu instead.
@@ -99,8 +99,9 @@ python3 tools/preview.py docs/preview.png  # layout mock
   (`requiresBurnInProtection`), the face draws only the time and date,
   dimmed, in their usual places, and moves them up to 2 px each way to a new
   spot every minute. About 3% of the screen is lit (Garmin's limit is 10%).
-  The MIP fenix 8 Solar keeps the full face, with seconds.
-- **Seconds** show only while the watch is awake on AMOLED.
+  The MIP fenix 8 Solar keeps the full face.
+- **Time** is H:MM with AM or PM beside it on a 12-hour clock, HH:MM on a
+  24-hour clock. There are no seconds.
 
 ## Icons
 
@@ -122,7 +123,5 @@ python3 tools/make_icon_font.py --face ridgeline
   faces get limited access to these, if any.
 - **Sunrise/sunset** needs a recent location. If it shows `--`, do a short GPS
   activity or sync weather once.
-- **Seconds** keep ticking in low-power mode. If the watch decides that costs too much
-  power, they hide until the face is reloaded.
 - If you ever publish this, remove anything that copies Garmin's branding. The
   layout is inspired by the stock face; the name and code are yours.

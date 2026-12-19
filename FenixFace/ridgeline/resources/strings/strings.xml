@@ -1,7 +1,6 @@
 <strings>
     <string id="AppName">Ridgeline</string>
     <string id="Accent">Accent colour</string>
-    <string id="Seconds">Show seconds</string>
     <string id="F0">Off</string>
     <string id="F1">Steps</string>
     <string id="F2">Calories</string>

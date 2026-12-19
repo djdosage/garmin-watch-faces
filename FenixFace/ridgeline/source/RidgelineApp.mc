@@ -16,7 +16,7 @@ class RidgelineApp extends Application.AppBase {
     }
 
     function getInitialView() {
-        return [new RidgelineView(), new RidgelineDelegate()];
+        return [new RidgelineView()];
     }
 
     // On a fenix 8 this must return a plain View, not a Menu2: a Menu2
@@ -30,17 +30,5 @@ class RidgelineApp extends Application.AppBase {
     function onSettingsChanged() {
         Cfg.load();
         WatchUi.requestUpdate();
-    }
-}
-
-class RidgelineDelegate extends WatchUi.WatchFaceDelegate {
-
-    function initialize() {
-        WatchFaceDelegate.initialize();
-    }
-
-    // Drawing the seconds in low-power mode cost too much: stop doing it.
-    function onPowerBudgetExceeded(info) {
-        Cfg.disablePartial();
     }
 }

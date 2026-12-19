@@ -26,8 +26,7 @@ SLOTS = [  # key, title, default, chart?
 ACCENTS = ["White", "Red", "Orange", "Yellow", "Green", "Blue", "Purple"]
 
 strings = ['<strings>', '    <string id="AppName">Ridgeline</string>',
-           '    <string id="Accent">Accent colour</string>',
-           '    <string id="Seconds">Show seconds</string>']
+           '    <string id="Accent">Accent colour</string>']
 for i, n in enumerate(NAMES):
     strings.append(f'    <string id="F{i}">{escape(n)}</string>')
 for key, title, _, _ in SLOTS:
@@ -40,7 +39,6 @@ props = ['<properties>']
 for key, _, default, _ in SLOTS:
     props.append(f'    <property id="{key}" type="number">{default}</property>')
 props += ['    <property id="accent" type="number">0</property>',
-          '    <property id="seconds" type="boolean">true</property>',
           '</properties>']
 
 settings = ['<settings>']
@@ -56,9 +54,6 @@ settings.append('        <settingConfig type="list">')
 for i in range(len(ACCENTS)):
     settings.append(f'            <listEntry value="{i}">@Strings.A{i}</listEntry>')
 settings.append('        </settingConfig>')
-settings.append('    </setting>')
-settings.append('    <setting propertyKey="@Properties.seconds" title="@Strings.Seconds">')
-settings.append('        <settingConfig type="boolean" />')
 settings.append('    </setting>')
 settings.append('</settings>')
 
