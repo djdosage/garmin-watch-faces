@@ -1,0 +1,15 @@
+info face="hours" size=101 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=2,2 outline=0
+common lineHeight=73 base=72 scaleW=1024 scaleH=76 pages=1 packed=0 alphaChnl=1 redChnl=0 greenChnl=0 blueChnl=0
+page id=0 file="hours.png"
+chars count=11
+char id=48 x=2 y=2 width=51 height=72 xoffset=0 yoffset=1 xadvance=51 page=0 chnl=15
+char id=49 x=55 y=2 width=31 height=70 xoffset=0 yoffset=2 xadvance=31 page=0 chnl=15
+char id=50 x=88 y=2 width=48 height=71 xoffset=0 yoffset=1 xadvance=48 page=0 chnl=15
+char id=51 x=138 y=2 width=48 height=71 xoffset=0 yoffset=2 xadvance=48 page=0 chnl=15
+char id=52 x=188 y=2 width=51 height=70 xoffset=0 yoffset=2 xadvance=51 page=0 chnl=15
+char id=53 x=241 y=2 width=48 height=71 xoffset=0 yoffset=2 xadvance=48 page=0 chnl=15
+char id=54 x=291 y=2 width=48 height=72 xoffset=0 yoffset=1 xadvance=48 page=0 chnl=15
+char id=55 x=341 y=2 width=44 height=70 xoffset=0 yoffset=2 xadvance=44 page=0 chnl=15
+char id=56 x=387 y=2 width=48 height=72 xoffset=0 yoffset=1 xadvance=48 page=0 chnl=15
+char id=57 x=437 y=2 width=47 height=72 xoffset=0 yoffset=1 xadvance=47 page=0 chnl=15
+char id=58 x=486 y=2 width=29 height=47 xoffset=0 yoffset=25 xadvance=29 page=0 chnl=15

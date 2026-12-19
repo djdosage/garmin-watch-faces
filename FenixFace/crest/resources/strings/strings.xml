@@ -1,0 +1,26 @@
+<strings>
+    <string id="AppName">Crest</string>
+    <string id="Slot1Title">Top</string>
+    <string id="Slot2Title">Gauge: top left</string>
+    <string id="Slot3Title">Gauge: top right</string>
+    <string id="Slot4Title">Notifications bell (left of the time)</string>
+    <string id="Slot5Title">Gauge: bottom left</string>
+    <string id="Slot6Title">Gauge: bottom right</string>
+    <string id="Slot7Title">Under the time</string>
+    <string id="Slot1ColorTitle">Top: icon colour</string>
+    <string id="Slot2ColorTitle">Gauge: top left: icon colour</string>
+    <string id="Slot3ColorTitle">Gauge: top right: icon colour</string>
+    <string id="Slot4ColorTitle">Notifications bell (left of the time): icon colour</string>
+    <string id="Slot5ColorTitle">Gauge: bottom left: icon colour</string>
+    <string id="Slot6ColorTitle">Gauge: bottom right: icon colour</string>
+    <string id="Slot7ColorTitle">Under the time: icon colour</string>
+    <string id="ElementColor0">Automatic (follows Data colours)</string>
+    <string id="ElementColor1">Sage</string>
+    <string id="ElementColor2">Glacier</string>
+    <string id="ElementColor3">Ember</string>
+    <string id="ElementColor4">Lime</string>
+    <string id="ElementColor5">Coral</string>
+    <string id="ElementColor6">Gold</string>
+    <string id="ElementColor7">Violet</string>
+    <string id="ElementColor8">White</string>
+</strings>

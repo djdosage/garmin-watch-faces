@@ -1,0 +1,15 @@
+project.manifest = manifest.xml
+
+# Code shared with the other faces (engine, and the round-dial kit) and their settings strings
+base.sourcePath = source;../shared/source;../kit/source
+base.resourcePath = resources;../shared/resources
+
+# Fonts are rendered per screen size (tools/make_fonts.py); 454 px lives in resources/
+round-218x218.resourcePath = $(base.resourcePath);resources-round-218x218
+round-240x240.resourcePath = $(base.resourcePath);resources-round-240x240
+round-260x260.resourcePath = $(base.resourcePath);resources-round-260x260
+round-280x280.resourcePath = $(base.resourcePath);resources-round-280x280
+round-360x360.resourcePath = $(base.resourcePath);resources-round-360x360
+round-390x390.resourcePath = $(base.resourcePath);resources-round-390x390
+round-416x416.resourcePath = $(base.resourcePath);resources-round-416x416
+round-466x466.resourcePath = $(base.resourcePath);resources-round-466x466

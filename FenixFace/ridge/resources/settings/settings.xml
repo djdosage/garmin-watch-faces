@@ -1,0 +1,218 @@
+<settings>
+    <setting propertyKey="@Properties.AccentColor" title="@Strings.AccentColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Accent0</listEntry>
+            <listEntry value="1">@Strings.Accent1</listEntry>
+            <listEntry value="2">@Strings.Accent2</listEntry>
+            <listEntry value="3">@Strings.Accent3</listEntry>
+            <listEntry value="4">@Strings.Accent4</listEntry>
+            <listEntry value="5">@Strings.Accent5</listEntry>
+            <listEntry value="6">@Strings.Accent6</listEntry>
+            <listEntry value="7">@Strings.Accent7</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Theme" title="@Strings.ThemeTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Theme0</listEntry>
+            <listEntry value="1">@Strings.Theme1</listEntry>
+            <listEntry value="2">@Strings.Theme2</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.ClockColor" title="@Strings.ClockColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ClockColor0</listEntry>
+            <listEntry value="1">@Strings.ClockColor1</listEntry>
+            <listEntry value="2">@Strings.ClockColor2</listEntry>
+            <listEntry value="3">@Strings.ClockColor3</listEntry>
+            <listEntry value="4">@Strings.ClockColor4</listEntry>
+            <listEntry value="5">@Strings.ClockColor5</listEntry>
+            <listEntry value="6">@Strings.ClockColor6</listEntry>
+            <listEntry value="7">@Strings.ClockColor7</listEntry>
+            <listEntry value="8">@Strings.ClockColor8</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.LeadingZero" title="@Strings.LeadingZeroTitle">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.Slot1" title="@Strings.Slot1Title">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Metric0</listEntry>
+            <listEntry value="1">@Strings.Metric1</listEntry>
+            <listEntry value="2">@Strings.Metric2</listEntry>
+            <listEntry value="3">@Strings.Metric3</listEntry>
+            <listEntry value="4">@Strings.Metric4</listEntry>
+            <listEntry value="5">@Strings.Metric5</listEntry>
+            <listEntry value="6">@Strings.Metric6</listEntry>
+            <listEntry value="7">@Strings.Metric7</listEntry>
+            <listEntry value="8">@Strings.Metric8</listEntry>
+            <listEntry value="9">@Strings.Metric9</listEntry>
+            <listEntry value="10">@Strings.Metric10</listEntry>
+            <listEntry value="11">@Strings.Metric11</listEntry>
+            <listEntry value="12">@Strings.Metric12</listEntry>
+            <listEntry value="13">@Strings.Metric13</listEntry>
+            <listEntry value="14">@Strings.Metric14</listEntry>
+            <listEntry value="15">@Strings.Metric15</listEntry>
+            <listEntry value="16">@Strings.Metric16</listEntry>
+            <listEntry value="17">@Strings.Metric17</listEntry>
+            <listEntry value="18">@Strings.Metric18</listEntry>
+            <listEntry value="19">@Strings.Metric19</listEntry>
+            <listEntry value="20">@Strings.Metric20</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Slot2" title="@Strings.Slot2Title">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Metric0</listEntry>
+            <listEntry value="1">@Strings.Metric1</listEntry>
+            <listEntry value="2">@Strings.Metric2</listEntry>
+            <listEntry value="3">@Strings.Metric3</listEntry>
+            <listEntry value="4">@Strings.Metric4</listEntry>
+            <listEntry value="5">@Strings.Metric5</listEntry>
+            <listEntry value="6">@Strings.Metric6</listEntry>
+            <listEntry value="7">@Strings.Metric7</listEntry>
+            <listEntry value="8">@Strings.Metric8</listEntry>
+            <listEntry value="9">@Strings.Metric9</listEntry>
+            <listEntry value="10">@Strings.Metric10</listEntry>
+            <listEntry value="11">@Strings.Metric11</listEntry>
+            <listEntry value="12">@Strings.Metric12</listEntry>
+            <listEntry value="13">@Strings.Metric13</listEntry>
+            <listEntry value="14">@Strings.Metric14</listEntry>
+            <listEntry value="15">@Strings.Metric15</listEntry>
+            <listEntry value="16">@Strings.Metric16</listEntry>
+            <listEntry value="17">@Strings.Metric17</listEntry>
+            <listEntry value="18">@Strings.Metric18</listEntry>
+            <listEntry value="19">@Strings.Metric19</listEntry>
+            <listEntry value="20">@Strings.Metric20</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Slot3" title="@Strings.Slot3Title">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Metric0</listEntry>
+            <listEntry value="1">@Strings.Metric1</listEntry>
+            <listEntry value="2">@Strings.Metric2</listEntry>
+            <listEntry value="3">@Strings.Metric3</listEntry>
+            <listEntry value="4">@Strings.Metric4</listEntry>
+            <listEntry value="5">@Strings.Metric5</listEntry>
+            <listEntry value="6">@Strings.Metric6</listEntry>
+            <listEntry value="7">@Strings.Metric7</listEntry>
+            <listEntry value="8">@Strings.Metric8</listEntry>
+            <listEntry value="9">@Strings.Metric9</listEntry>
+            <listEntry value="10">@Strings.Metric10</listEntry>
+            <listEntry value="11">@Strings.Metric11</listEntry>
+            <listEntry value="12">@Strings.Metric12</listEntry>
+            <listEntry value="13">@Strings.Metric13</listEntry>
+            <listEntry value="14">@Strings.Metric14</listEntry>
+            <listEntry value="15">@Strings.Metric15</listEntry>
+            <listEntry value="16">@Strings.Metric16</listEntry>
+            <listEntry value="17">@Strings.Metric17</listEntry>
+            <listEntry value="18">@Strings.Metric18</listEntry>
+            <listEntry value="19">@Strings.Metric19</listEntry>
+            <listEntry value="20">@Strings.Metric20</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Slot4" title="@Strings.Slot4Title">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Metric0</listEntry>
+            <listEntry value="1">@Strings.Metric1</listEntry>
+            <listEntry value="2">@Strings.Metric2</listEntry>
+            <listEntry value="3">@Strings.Metric3</listEntry>
+            <listEntry value="4">@Strings.Metric4</listEntry>
+            <listEntry value="5">@Strings.Metric5</listEntry>
+            <listEntry value="6">@Strings.Metric6</listEntry>
+            <listEntry value="7">@Strings.Metric7</listEntry>
+            <listEntry value="8">@Strings.Metric8</listEntry>
+            <listEntry value="9">@Strings.Metric9</listEntry>
+            <listEntry value="10">@Strings.Metric10</listEntry>
+            <listEntry value="11">@Strings.Metric11</listEntry>
+            <listEntry value="12">@Strings.Metric12</listEntry>
+            <listEntry value="13">@Strings.Metric13</listEntry>
+            <listEntry value="14">@Strings.Metric14</listEntry>
+            <listEntry value="15">@Strings.Metric15</listEntry>
+            <listEntry value="16">@Strings.Metric16</listEntry>
+            <listEntry value="17">@Strings.Metric17</listEntry>
+            <listEntry value="18">@Strings.Metric18</listEntry>
+            <listEntry value="19">@Strings.Metric19</listEntry>
+            <listEntry value="20">@Strings.Metric20</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Slot5" title="@Strings.Slot5Title">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Metric0</listEntry>
+            <listEntry value="1">@Strings.Metric1</listEntry>
+            <listEntry value="2">@Strings.Metric2</listEntry>
+            <listEntry value="3">@Strings.Metric3</listEntry>
+            <listEntry value="4">@Strings.Metric4</listEntry>
+            <listEntry value="5">@Strings.Metric5</listEntry>
+            <listEntry value="6">@Strings.Metric6</listEntry>
+            <listEntry value="7">@Strings.Metric7</listEntry>
+            <listEntry value="8">@Strings.Metric8</listEntry>
+            <listEntry value="9">@Strings.Metric9</listEntry>
+            <listEntry value="10">@Strings.Metric10</listEntry>
+            <listEntry value="11">@Strings.Metric11</listEntry>
+            <listEntry value="12">@Strings.Metric12</listEntry>
+            <listEntry value="13">@Strings.Metric13</listEntry>
+            <listEntry value="14">@Strings.Metric14</listEntry>
+            <listEntry value="15">@Strings.Metric15</listEntry>
+            <listEntry value="16">@Strings.Metric16</listEntry>
+            <listEntry value="17">@Strings.Metric17</listEntry>
+            <listEntry value="18">@Strings.Metric18</listEntry>
+            <listEntry value="19">@Strings.Metric19</listEntry>
+            <listEntry value="20">@Strings.Metric20</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Slot6" title="@Strings.Slot6Title">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Metric0</listEntry>
+            <listEntry value="1">@Strings.Metric1</listEntry>
+            <listEntry value="2">@Strings.Metric2</listEntry>
+            <listEntry value="3">@Strings.Metric3</listEntry>
+            <listEntry value="4">@Strings.Metric4</listEntry>
+            <listEntry value="5">@Strings.Metric5</listEntry>
+            <listEntry value="6">@Strings.Metric6</listEntry>
+            <listEntry value="7">@Strings.Metric7</listEntry>
+            <listEntry value="8">@Strings.Metric8</listEntry>
+            <listEntry value="9">@Strings.Metric9</listEntry>
+            <listEntry value="10">@Strings.Metric10</listEntry>
+            <listEntry value="11">@Strings.Metric11</listEntry>
+            <listEntry value="12">@Strings.Metric12</listEntry>
+            <listEntry value="13">@Strings.Metric13</listEntry>
+            <listEntry value="14">@Strings.Metric14</listEntry>
+            <listEntry value="15">@Strings.Metric15</listEntry>
+            <listEntry value="16">@Strings.Metric16</listEntry>
+            <listEntry value="17">@Strings.Metric17</listEntry>
+            <listEntry value="18">@Strings.Metric18</listEntry>
+            <listEntry value="19">@Strings.Metric19</listEntry>
+            <listEntry value="20">@Strings.Metric20</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Band" title="@Strings.BandTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Band0</listEntry>
+            <listEntry value="1">@Strings.Band1</listEntry>
+            <listEntry value="2">@Strings.Band2</listEntry>
+            <listEntry value="3">@Strings.Band3</listEntry>
+            <listEntry value="4">@Strings.Band4</listEntry>
+            <listEntry value="5">@Strings.Band5</listEntry>
+            <listEntry value="6">@Strings.Band6</listEntry>
+            <listEntry value="7">@Strings.Band7</listEntry>
+            <listEntry value="8">@Strings.Band8</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.RestingCalories" title="@Strings.RestingCaloriesTitle">
+        <settingConfig type="numeric" min="0" max="6000" />
+    </setting>
+    <setting propertyKey="@Properties.CalorieGoal" title="@Strings.CalorieGoalTitle">
+        <settingConfig type="numeric" min="50" max="5000" />
+    </setting>
+    <setting propertyKey="@Properties.BatteryDays" title="@Strings.BatteryDaysTitle">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.ShowBluetooth" title="@Strings.ShowBluetoothTitle">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.AodStyle" title="@Strings.AodStyleTitle">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.AodStyle1</listEntry>
+            <listEntry value="2">@Strings.AodStyle2</listEntry>
+        </settingConfig>
+    </setting>
+</settings>

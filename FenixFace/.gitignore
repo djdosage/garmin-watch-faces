@@ -1,0 +1,13 @@
+bin/
+*.der
+*.pem
+.DS_Store
+_old/
+
+# Kept on this Mac only, not published: Garmin's own face images used as
+# references, comparisons that show them, and photos taken on the wrist.
+store/fenix/garmin-real.*
+store/fenix/reference*
+store/fenix/*-on-wrist.jpg
+store/fenix/titan-vs-garmin-michroma.png
+store/fenix/titan-v3-vs-reference.png

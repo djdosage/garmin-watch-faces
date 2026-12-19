@@ -1,0 +1,35 @@
+<strings>
+    <string id="AppName">Meridian</string>
+    <string id="GaugeLeftTitle">Ring gauge: top-left quarter</string>
+    <string id="GaugeRightTitle">Ring gauge: bottom-right quarter</string>
+    <string id="OwnHourColorTitle">Hands colour</string>
+    <string id="Slot1Title">Left sub-dial</string>
+    <string id="Slot2Title">Right sub-dial</string>
+    <string id="Slot3Title">Bottom sub-dial</string>
+    <string id="Slot4Title">Lower left</string>
+    <string id="Slot5Title">Above the date</string>
+    <string id="ShowSecondsTitle">Second hand while the watch is awake</string>
+    <string id="ValueColorTitle">Values colour</string>
+    <string id="ValueColor0">Light tint of the accent</string>
+    <string id="ValueColor1">White</string>
+    <string id="ValueColor2">Same as accent</string>
+    <string id="Ring1Title">Left sub-dial: ring shows</string>
+    <string id="Ring2Title">Right sub-dial: ring shows</string>
+    <string id="RingSame">Same as the field inside</string>
+    <string id="Slot1ColorTitle">Left sub-dial: icon colour</string>
+    <string id="Slot2ColorTitle">Right sub-dial: icon colour</string>
+    <string id="Slot3ColorTitle">Bottom sub-dial: icon colour</string>
+    <string id="Slot4ColorTitle">Lower left: icon colour</string>
+    <string id="Slot5ColorTitle">Above the date: icon colour</string>
+    <string id="GaugeLeftColorTitle">Ring gauge: top-left quarter: colour</string>
+    <string id="GaugeRightColorTitle">Ring gauge: bottom-right quarter: colour</string>
+    <string id="ElementColor0">Automatic (follows Data colours)</string>
+    <string id="ElementColor1">Sage</string>
+    <string id="ElementColor2">Glacier</string>
+    <string id="ElementColor3">Ember</string>
+    <string id="ElementColor4">Lime</string>
+    <string id="ElementColor5">Coral</string>
+    <string id="ElementColor6">Gold</string>
+    <string id="ElementColor7">Violet</string>
+    <string id="ElementColor8">White</string>
+</strings>

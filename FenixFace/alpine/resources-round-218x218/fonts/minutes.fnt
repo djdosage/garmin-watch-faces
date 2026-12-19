@@ -1,0 +1,14 @@
+info face="minutes" size=72 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=2,2 outline=0
+common lineHeight=53 base=52 scaleW=1024 scaleH=56 pages=1 packed=0 alphaChnl=1 redChnl=0 greenChnl=0 blueChnl=0
+page id=0 file="minutes.png"
+chars count=10
+char id=48 x=2 y=2 width=36 height=52 xoffset=0 yoffset=1 xadvance=36 page=0 chnl=15
+char id=49 x=40 y=2 width=22 height=51 xoffset=0 yoffset=1 xadvance=22 page=0 chnl=15
+char id=50 x=64 y=2 width=33 height=51 xoffset=0 yoffset=1 xadvance=33 page=0 chnl=15
+char id=51 x=99 y=2 width=33 height=52 xoffset=0 yoffset=1 xadvance=33 page=0 chnl=15
+char id=52 x=134 y=2 width=34 height=51 xoffset=0 yoffset=1 xadvance=34 page=0 chnl=15
+char id=53 x=170 y=2 width=33 height=52 xoffset=0 yoffset=1 xadvance=33 page=0 chnl=15
+char id=54 x=205 y=2 width=33 height=52 xoffset=0 yoffset=1 xadvance=33 page=0 chnl=15
+char id=55 x=240 y=2 width=30 height=51 xoffset=0 yoffset=1 xadvance=30 page=0 chnl=15
+char id=56 x=272 y=2 width=34 height=52 xoffset=0 yoffset=1 xadvance=34 page=0 chnl=15
+char id=57 x=308 y=2 width=33 height=52 xoffset=0 yoffset=1 xadvance=33 page=0 chnl=15

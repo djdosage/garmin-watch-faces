@@ -1,0 +1,28 @@
+<strings>
+    <string id="AppName">Titan</string>
+    <string id="Slot1Title">Top left (with gauge)</string>
+    <string id="Slot2Title">Top middle</string>
+    <string id="Slot3Title">Top right (with gauge)</string>
+    <string id="Slot4Title">Bottom left (with gauge)</string>
+    <string id="Slot5Title">Bottom ring</string>
+    <string id="Slot6Title">Bottom right (with gauge)</string>
+    <string id="HourStyleTitle">Hours</string>
+    <string id="HourStyle0">Silver</string>
+    <string id="HourStyle1">White</string>
+    <string id="HourStyle2">Same as accent</string>
+    <string id="Slot1ColorTitle">Top left (with gauge): icon colour</string>
+    <string id="Slot2ColorTitle">Top middle: icon colour</string>
+    <string id="Slot3ColorTitle">Top right (with gauge): icon colour</string>
+    <string id="Slot4ColorTitle">Bottom left (with gauge): icon colour</string>
+    <string id="Slot5ColorTitle">Bottom ring: icon colour</string>
+    <string id="Slot6ColorTitle">Bottom right (with gauge): icon colour</string>
+    <string id="ElementColor0">Automatic (follows Data colours)</string>
+    <string id="ElementColor1">Sage</string>
+    <string id="ElementColor2">Glacier</string>
+    <string id="ElementColor3">Ember</string>
+    <string id="ElementColor4">Lime</string>
+    <string id="ElementColor5">Coral</string>
+    <string id="ElementColor6">Gold</string>
+    <string id="ElementColor7">Violet</string>
+    <string id="ElementColor8">White</string>
+</strings>

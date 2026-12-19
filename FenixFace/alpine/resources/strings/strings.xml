@@ -1,0 +1,8 @@
+<strings>
+    <string id="AppName">Alpine</string>
+    <string id="GaugeLeftTitle">Left bar</string>
+    <string id="GaugeRightTitle">Right bar</string>
+    <string id="Slot1Title">Row: left</string>
+    <string id="Slot2Title">Row: middle</string>
+    <string id="Slot3Title">Row: right</string>
+</strings>

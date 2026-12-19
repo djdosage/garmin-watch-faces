@@ -1,0 +1,2 @@
+# Screenshot build, outdoors: the sample ride replaces live readings (see RideView.demo)
+base.excludeAnnotations = live;dk1;dk2;part2

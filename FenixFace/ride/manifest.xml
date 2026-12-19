@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+    <!-- Ride: a data field for the Edge 850. Sideloaded only, never uploaded to the store. -->
+    <iq:application id="91f1e0644444483b899079e7d976fa47" type="datafield" name="@Strings.AppName" entry="RideApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.2.2">
+        <iq:products>
+            <iq:product id="edge850"/>
+        </iq:products>
+        <iq:permissions>
+            <!-- FTP and heart-rate zones, for the zone colours -->
+            <iq:uses-permission id="UserProfile"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>
