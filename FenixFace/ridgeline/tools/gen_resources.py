@@ -6,28 +6,35 @@ from PIL import Image, ImageDraw
 root = sys.argv[1]
 res = os.path.join(root, "resources")
 
-# Must match Fields.NAMES / Fields.ALL / Fields.CHARTABLE and Cfg in source/.
-NAMES = ["Off", "Steps", "Calories", "Intensity min", "Floors", "Distance",
-         "Heart rate", "Body Battery", "Stress", "Battery %", "Battery days",
-         "Notifications", "Weather", "Sunrise/sunset", "Altitude", "Solar"]
-ALL = [0, 6, 7, 1, 3, 2, 8, 4, 5, 9, 10, 12, 13, 14, 11, 15]
-CHARTABLE = [0, 6, 7, 8, 1, 14]
-SLOTS = [  # key, title, default, chart?
-    ("gaugeL", "Top left", 3, False),
-    ("gaugeR", "Top right", 1, False),
-    ("infoL", "Upper left", 13, False),
-    ("infoR", "Upper right", 12, False),
-    ("ring", "Ring", 10, False),
-    ("label", "Center", 7, False),
-    ("chartL", "Graph left", 6, True),
-    ("chartR", "Graph right", 1, True),
-    ("bottom", "Bottom", 6, False),
+# Must match Fields.ALL / Fields.NAMES / Fields.CHARTABLE and Cfg in source/.
+# Ids are the shared Metric's (shared/source/Metric.mc); 100 and 101 are
+# Ridgeline's own (battery in days, solar).
+FIELDS = [  # id, name, in picker order
+    (0, "Off"), (1, "Heart rate"), (9, "Body Battery"), (10, "Stress"), (5, "Steps"),
+    (7, "Floors"), (8, "Intensity min"), (2, "Active calories"), (3, "Total calories"),
+    (6, "Distance"), (4, "Notifications"), (11, "Battery %"), (100, "Battery days"),
+    (17, "Weather"), (12, "Sunrise/sunset"), (13, "UV index"), (16, "Altitude"),
+    (14, "Run this week"), (15, "Bike this week"), (18, "Next event"),
+    (19, "Training status"), (20, "Recovery time"), (101, "Solar"),
+]
+ALL = [i for i, _ in FIELDS]
+CHARTABLE = [0, 9, 10, 1, 5, 16]
+SLOTS = [  # key, title, default (Metric id), chart?
+    ("gaugeL", "Top left", 5, False),      # steps
+    ("gaugeR", "Top right", 7, False),     # floors
+    ("infoL", "Upper left", 12, False),    # sunrise/sunset
+    ("infoR", "Upper right", 17, False),   # weather
+    ("ring", "Ring", 100, False),          # battery days
+    ("label", "Center", 4, False),         # notifications
+    ("chartL", "Graph left", 9, True),     # Body Battery
+    ("chartR", "Graph right", 10, True),   # stress
+    ("bottom", "Bottom", 1, False),        # heart rate
 ]
 ACCENTS = ["White", "Red", "Orange", "Yellow", "Green", "Blue", "Purple"]
 
 strings = ['<strings>', '    <string id="AppName">Ridgeline</string>',
            '    <string id="Accent">Accent colour</string>']
-for i, n in enumerate(NAMES):
+for i, n in FIELDS:
     strings.append(f'    <string id="F{i}">{escape(n)}</string>')
 for key, title, _, _ in SLOTS:
     strings.append(f'    <string id="S_{key}">{escape(title)}</string>')

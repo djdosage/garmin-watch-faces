@@ -7,8 +7,10 @@ module Cfg {
     // Property keys, in the order the on-watch menu lists them.
     var SLOT_KEYS = ["gaugeL", "gaugeR", "infoL", "infoR", "ring", "label", "chartL", "chartR", "bottom"];
     var SLOT_NAMES = ["Top left", "Top right", "Upper left", "Upper right", "Ring", "Center", "Graph left", "Graph right", "Bottom"];
-    // Must match resources/settings/properties.xml.
-    var DEFAULTS = [3, 1, 13, 12, 10, 7, 6, 1, 6];
+    // Metric ids (Fields.mc). Must match resources/settings/properties.xml:
+    // steps, floors, sunrise/sunset, weather, battery days, notifications,
+    // Body Battery graph, stress graph, heart rate.
+    var DEFAULTS = [5, 7, 12, 17, 100, 4, 9, 10, 1];
 
     // 64-colour MIP palette values only.
     var ACCENT_NAMES = ["White", "Red", "Orange", "Yellow", "Green", "Blue", "Purple"];

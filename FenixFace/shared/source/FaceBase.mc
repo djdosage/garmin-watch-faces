@@ -20,6 +20,9 @@ const ZONE_WEATHER = 101;
 
 // Everything the faces have in common. Layouts are designed on a 454 px screen;
 // sc() scales a 454-based length to the current watch.
+// (:engine) lets a face that only borrows Metric and Icons (Ridgeline) leave
+// this class out of its build, with its fonts.
+(:engine)
 class FaceBase extends WatchUi.WatchFace {
 
     protected var _fHours as WatchUi.FontResource;

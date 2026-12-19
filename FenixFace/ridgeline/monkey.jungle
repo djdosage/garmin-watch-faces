@@ -1,5 +1,11 @@
 project.manifest = manifest.xml
 
+# The shared data (Metric), icons (Icons) and colours (Palette) the other faces
+# use. Ridgeline draws its own layout, so the shared engine class and its
+# fonts (:engine) stay out.
+base.sourcePath = source;../shared/source
+base.excludeAnnotations = engine
+
 # The shared Material Symbols icon fonts, one set per screen size
 # (tools/make_icon_font.py --face ridgeline)
 base.resourcePath = resources

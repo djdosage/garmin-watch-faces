@@ -1,12 +1,12 @@
 <properties>
-    <property id="gaugeL" type="number">3</property>
-    <property id="gaugeR" type="number">1</property>
-    <property id="infoL" type="number">13</property>
-    <property id="infoR" type="number">12</property>
-    <property id="ring" type="number">10</property>
-    <property id="label" type="number">7</property>
-    <property id="chartL" type="number">6</property>
-    <property id="chartR" type="number">1</property>
-    <property id="bottom" type="number">6</property>
+    <property id="gaugeL" type="number">5</property>
+    <property id="gaugeR" type="number">7</property>
+    <property id="infoL" type="number">12</property>
+    <property id="infoR" type="number">17</property>
+    <property id="ring" type="number">100</property>
+    <property id="label" type="number">4</property>
+    <property id="chartL" type="number">9</property>
+    <property id="chartR" type="number">10</property>
+    <property id="bottom" type="number">1</property>
     <property id="accent" type="number">0</property>
 </properties>

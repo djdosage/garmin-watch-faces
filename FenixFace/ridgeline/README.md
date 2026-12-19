@@ -62,16 +62,26 @@ slot opens a list; pick a field and it saves immediately.
 
 | Slot | Default | Can show |
 |---|---|---|
-| Top left / Top right (gauges) | Intensity min / Steps | any field; the arc fills toward its goal |
+| Top left / Top right (gauges) | Steps / Floors | any field; the arc fills toward its goal |
 | Upper left / Upper right | Sunrise/sunset / Weather | any field |
 | Ring | Battery days | any field; the ring fills with its progress |
-| Center | Body Battery | any field |
-| Graph left / Graph right | Heart rate (4h) / Steps (7 days) | Heart rate, Body Battery (12h), Stress, Steps, Altitude |
+| Center | Notifications | any field |
+| Graph left / Graph right | Body Battery (12h) / Stress (4h) | Body Battery, Stress, Heart rate (4h), Steps (7 days), Altitude |
 | Bottom | Heart rate | any field |
 
-Fields: heart rate, Body Battery, steps, intensity minutes, calories, stress,
-floors, distance, battery %, battery days, weather, sunrise/sunset, altitude,
-notifications, solar intensity, or off. Also: accent colour.
+Fields come from the shared `Metric` module (`shared/source/Metric.mc`), the
+same code and numbers as the other faces: heart rate, Body Battery, stress,
+steps, floors, intensity minutes, active calories, total calories, distance,
+notifications, battery %, weather, sunrise/sunset (the next one), UV index,
+altitude, this week's run and bike distance, next calendar event, training
+status, recovery time, or off. Ridgeline adds battery in days and solar
+intensity. Also: accent colour.
+
+Body Battery and stress graphs are levels: each bar is on a fixed 0-100 scale
+in Garmin's colour for that level (the shared `Metric.levelInk`).
+
+Settings store the shared Metric ids, so a copy installed before 2026-12-19
+(with Ridgeline's old numbering) needs its slots picked again.
 
 The phone apps can't change these settings for a sideloaded or beta copy.
 Use the watch menu instead.
@@ -85,7 +95,9 @@ works on both sizes. Change, rebuild, check in the simulator.
 ## Regenerating resources and the preview
 
 The settings XML, strings and launcher icon come from `tools/gen_resources.py`;
-its field and slot lists must match `source/Fields.mc` and `source/Cfg.mc`.
+its field and slot lists must match `source/Fields.mc` and `source/Cfg.mc`
+(run it without `-I`, so Python finds Pillow; then restore
+`resources/drawables/launcher_icon.png` with git if only its bytes changed).
 It needs Python with Pillow.
 
 ```sh

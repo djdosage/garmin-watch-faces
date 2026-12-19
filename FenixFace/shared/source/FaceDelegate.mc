@@ -6,6 +6,7 @@ import Toybox.WatchUi;
 // (heart rate, Body Battery, weather, ...), unless the face claims the spot
 // itself (FaceBase.onHold). Holding anywhere else, such as the time, falls
 // through to the watch's normal watch-face menu.
+(:engine)
 class FaceDelegate extends WatchUi.WatchFaceDelegate {
 
     private var _view as FaceBase;

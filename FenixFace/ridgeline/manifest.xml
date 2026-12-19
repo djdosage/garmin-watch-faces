@@ -7,7 +7,12 @@
             <iq:product id="fenix9pro51mm"/>
         </iq:products>
         <iq:permissions>
+            <!-- Body Battery, stress, heart-rate and altitude history (the graphs) -->
             <iq:uses-permission id="SensorHistory"/>
+            <!-- Height, weight and age for the shared active-calories estimate -->
+            <iq:uses-permission id="UserProfile"/>
+            <!-- Weekly run/bike distance, next event, training status, recovery -->
+            <iq:uses-permission id="ComplicationSubscriber"/>
         </iq:permissions>
         <iq:languages>
             <iq:language>eng</iq:language>

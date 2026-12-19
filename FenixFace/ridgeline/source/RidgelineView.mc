@@ -43,8 +43,11 @@ class RidgelineView extends WatchUi.WatchFace {
 
     var TOP_BRACKET = [[0.194, 0.205], [0.272, 0.268], [0.728, 0.268], [0.806, 0.205]];
     var INFO_RULE = [[0.13, 0.292], [0.57, 0.292], [0.625, 0.387], [0.90, 0.387]];
-    var DATE_RULE = [[0.13, 0.708], [0.40, 0.708], [0.45, 0.63], [0.78, 0.63]];
+    // ends short of the ring, whose lower left reaches x 0.774 at this height
+    var DATE_RULE = [[0.13, 0.708], [0.40, 0.708], [0.45, 0.63], [0.745, 0.63]];
     var BOTTOM_BRACKET = [[0.17, 0.81], [0.24, 0.739], [0.76, 0.739], [0.83, 0.81]];
+    // The graphs sit on the outer sides; each one's icon and current value
+    // sit beside it, toward the centre: [bars  icon 88 | icon 24  bars]
     var CHART_LEFT = [0.255, 0.405];
     var CHART_RIGHT = [0.595, 0.745];
 
@@ -96,6 +99,8 @@ class RidgelineView extends WatchUi.WatchFace {
             dc.setAntiAlias(true);
         }
         _accent = Cfg.accentColor();
+        Metric.frame += 1;           // the shared Metric reads each value once per redraw
+        Metric.accentColor = _accent;
         dc.setColor(_fg, Graphics.COLOR_BLACK);
         dc.clear();
 
@@ -159,7 +164,7 @@ class RidgelineView extends WatchUi.WatchFace {
         drawField(dc, f, p(left ? GAUGE_LEFT_X : GAUGE_RIGHT_X), p(GAUGE_VALUE_Y), true, p(GAUGE_VALUE_W));
     }
 
-    // Icon + value (or value + icon + value), shrinking the font to fit.
+    // Icon + value, shrinking the font to fit.
     function drawField(dc, f, x, y, centered, maxW) {
         if (f == null) {
             return;
@@ -168,42 +173,21 @@ class RidgelineView extends WatchUi.WatchFace {
         var font = Graphics.FONT_XTINY;
         var s = 0;
         var gap = 0;
-        var w1 = 0;
-        var w2 = 0;
         var total = 0;
         for (var i = 0; i < fonts.size(); i++) {
             font = fonts[i];
             s = (dc.getFontHeight(font) * 0.6).toNumber();
             gap = s / 4 + 1;
-            w1 = dc.getTextWidthInPixels(f[:text], font);
-            w2 = 0;
-            total = s + gap + w1;
-            if (f[:text2] != null) {
-                w2 = dc.getTextWidthInPixels(f[:text2], font);
-                total = total + gap + w2;
-            }
+            total = s + gap + dc.getTextWidthInPixels(f[:text], font);
             if (total <= maxW) {
                 break;
             }
         }
         var cx = centered ? x - total / 2 : x;
         var iconY = y - s / 8;   // text ink sits a little above its box centre
-        var just = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
-        if (f[:text2] != null) {
-            dc.setColor(_fg, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, y, font, f[:text], just);
-            cx = cx + w1 + gap;
-            dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
-            Icons.draw(dc, f[:icon], cx + s / 2, iconY, s, f[:frac]);
-            cx = cx + s + gap;
-            dc.setColor(_fg, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, y, font, f[:text2], just);
-        } else {
-            dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
-            Icons.draw(dc, f[:icon], cx + s / 2, iconY, s, f[:frac]);
-            dc.setColor(_fg, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx + s + gap, y, font, f[:text], just);
-        }
+        Fields.drawIcon(dc, f[:icon], cx + s / 2, iconY, s, _accent);
+        dc.setColor(_fg, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx + s + gap, y, font, f[:text], Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     // AMOLED always-on (once a minute): only the time and date, dimmed, in
@@ -270,7 +254,7 @@ class RidgelineView extends WatchUi.WatchFace {
         }
         dc.setPenWidth(1);
         dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
-        Icons.draw(dc, f[:icon], x, y - (r * 0.36).toNumber(), (r * 0.5).toNumber(), frac);
+        Fields.drawIcon(dc, f[:icon], x, y - (r * 0.36).toNumber(), (r * 0.5).toNumber(), _accent);
         var font = fitFont(dc, f[:text], [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], (r * 1.5).toNumber());
         dc.setColor(_fg, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y + (r * 0.32).toNumber(), font, f[:text], Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -300,7 +284,7 @@ class RidgelineView extends WatchUi.WatchFace {
         for (var i = 0; i < keys.size(); i++) {
             var id = Cfg.slot(keys[i]);
             if (id != Fields.OFF) {
-                _bars.put(keys[i], Fields.history(id, id == Fields.STEPS ? 7 : 8));
+                _bars.put(keys[i], Fields.history(id, id == Metric.STEPS ? 7 : 8));
             }
         }
     }
@@ -327,12 +311,15 @@ class RidgelineView extends WatchUi.WatchFace {
             return;
         }
         var id = Cfg.slot(key);
-        // Counts and 0-100 scores start at zero; HR and altitude zoom in.
+        // Body Battery and stress are levels: bars on a fixed 0-100 scale, each
+        // in Garmin's colour for its level. Steps start at zero; HR and
+        // altitude zoom in on their range.
+        var level = id == Metric.BODY_BATT || id == Metric.STRESS;
         var base = 0.0;
-        if (!(id == Fields.STEPS || id == Fields.BODY_BATTERY || id == Fields.STRESS)) {
+        if (!(level || id == Metric.STEPS)) {
             base = lo - (hi - lo) * 0.35 - 1.0;
         }
-        var span = (hi - base).toFloat();
+        var span = level ? 100.0 : (hi - base).toFloat();
         if (span <= 0) {
             span = 1.0;
         }
@@ -347,7 +334,7 @@ class RidgelineView extends WatchUi.WatchFace {
             if (b != null) {
                 var bh = imax(2, ((b - base) / span * (bottom - top)).toNumber());
                 var bx = (x0 + slotW * j + (slotW - bw) / 2).toNumber();
-                dc.setColor(j == n - 1 ? _accent : _fg, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(Fields.barColor(id, b, j == n - 1 ? _accent : _fg), Graphics.COLOR_TRANSPARENT);
                 dc.fillRectangle(bx, bottom - bh, bw, bh);
             }
         }
@@ -356,6 +343,7 @@ class RidgelineView extends WatchUi.WatchFace {
     // ---- fonts & helpers ----
 
     function pickFonts(dc) {
+        Icons.screenK = _w / 454.0;   // the shared icons size themselves from this
         var target = TIME_MAX_W * _w;
         var chosen = null;
         // The vector face Garmin's own number fonts are cut from, if present.
