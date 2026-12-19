@@ -85,6 +85,14 @@ goal is met, then green (as on Crest and Titan). The battery icon is green,
 amber at 30 % and coral at 15 %; its ring is plain white. The time is
 coloured like Titan's: hours and colon in a silver gradient, minutes white.
 
+Each icon is sized to the numbers beside it: its longer side about as long as
+the figures are tall (the heart a little more), from Ridgeline's own sizes of
+the shared icon fonts (24, 32 and 39 px boxes on a 454 px screen,
+`make_icon_font.py` OWN_BOXES). `Fields.glyphInk` holds how much of its box
+each glyph fills, so the gap to the number is the same for every icon. The
+sunrise/sunset time uses the smallest system font. The lines' bends are
+rounded.
+
 Body Battery and stress graphs are levels: each bar is on a fixed 0-100 scale
 in Garmin's colour for that level (the shared `Metric.levelInk`).
 

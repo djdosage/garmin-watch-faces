@@ -1,5 +1,6 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
@@ -27,6 +28,7 @@ class RidgelineView extends WatchUi.WatchFace {
     const TIME_MAX_W = 0.565;     // widest time, "23:59"; the width sets the size
     const TIME_INK = 0.20;        // largest digit height tried
     const CAP_PER_SIZE = 0.65;    // Bionic Bold's figure height per font size
+    const CAP_PER_ASCENT = 0.70;  // system text fonts: figure height per ascent
 
     // The time's colours, as on Titan: hours and colon in silver (a vertical
     // gradient, brightest a third of the way down), minutes white
@@ -43,7 +45,7 @@ class RidgelineView extends WatchUi.WatchFace {
 
     const DATE_X = 0.13;
     const DATE_Y = 0.665;
-    const LABEL_X = 0.585;
+    const LABEL_X = 0.60;         // centred under the straight run of the date rule above
     const LABEL_Y = 0.675;
     const LABEL_W = 0.30;
 
@@ -55,6 +57,10 @@ class RidgelineView extends WatchUi.WatchFace {
     // The gauge arcs end this many degrees short of the bracket's outer
     // corners (136 and 44 degrees), leaving a gap as on the stock face.
     const GAUGE_GAP = 4;
+    // Bends in the lines are rounded: cut this far back (fraction of the
+    // width) along each side and joined with a curve of this many steps
+    const CORNER = 0.022;
+    const CORNER_STEPS = 6;
     var INFO_RULE = [[0.13, 0.292], [0.57, 0.292], [0.625, 0.387], [0.90, 0.387]];
     // ends short of the ring, whose lower left reaches x 0.774 at this height
     var DATE_RULE = [[0.13, 0.708], [0.40, 0.708], [0.45, 0.63], [0.745, 0.63]];
@@ -185,24 +191,31 @@ class RidgelineView extends WatchUi.WatchFace {
             return;
         }
         var fonts = [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY];
+        if (f[:icon] == Metric.SUN) {
+            fonts = [Graphics.FONT_XTINY];   // the sunrise/sunset time, kept small
+        }
         var font = Graphics.FONT_XTINY;
-        var s = 0;
+        var cap = 0.0;
+        var fit = null;
         var gap = 0;
         var total = 0;
         for (var i = 0; i < fonts.size(); i++) {
             font = fonts[i];
-            s = (dc.getFontHeight(font) * 0.6).toNumber();
-            gap = s / 4 + 1;
-            total = s + gap + dc.getTextWidthInPixels(f[:text], font);
+            cap = Graphics.getFontAscent(font) * CAP_PER_ASCENT;
+            fit = Fields.iconFit(f[:icon], cap);
+            gap = (cap * 0.3).toNumber();
+            total = fit[1] + gap + dc.getTextWidthInPixels(f[:text], font);
             if (total <= maxW) {
                 break;
             }
         }
         var cx = centered ? x - total / 2 : x;
-        var iconY = y - s / 8;   // text ink sits a little above its box centre
-        Fields.drawIcon(dc, f[:icon], cx + s / 2, iconY, s, ink(f));
+        // the icon centred on the figures' middle, not on the font's box
+        var asc = Graphics.getFontAscent(font);
+        var iconY = y + (asc - Graphics.getFontDescent(font)) / 2 - cap / 2;
+        Fields.drawIcon(dc, f[:icon], cx + fit[1] / 2, iconY, fit[0], ink(f));
         dc.setColor(_fg, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx + s + gap, y, font, f[:text], Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(cx + fit[1] + gap, y, font, f[:text], Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     // A field's icon colour. The shared rules (Metric.iconColor): a coral
@@ -352,7 +365,7 @@ class RidgelineView extends WatchUi.WatchFace {
             }
         }
         dc.setPenWidth(1);
-        Fields.drawIcon(dc, f[:icon], x, y - (r * 0.36).toNumber(), (r * 0.5).toNumber(), ink(f));
+        Fields.drawIcon(dc, f[:icon], x, y - (r * 0.36).toNumber(), Fields.iconFit(f[:icon], r * 0.55)[0], ink(f));
         var font = fitFont(dc, f[:text], [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], (r * 1.5).toNumber());
         dc.setColor(_fg, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y + (r * 0.32).toNumber(), font, f[:text], Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -499,9 +512,42 @@ class RidgelineView extends WatchUi.WatchFace {
         return fonts[fonts.size() - 1];
     }
 
+    // A line through pts (fractions of the width) with each bend rounded:
+    // the corner is cut CORNER back along both sides (at most half a side)
+    // and joined with a curve that has the corner as its control point.
     function polyline(dc, pts) {
-        for (var i = 0; i < pts.size() - 1; i++) {
-            dc.drawLine(p(pts[i][0]), p(pts[i][1]), p(pts[i + 1][0]), p(pts[i + 1][1]));
+        var n = pts.size();
+        var out = [[pts[0][0] * _w, pts[0][1] * _w]];
+        for (var i = 1; i < n - 1; i++) {
+            var ax = pts[i - 1][0] * _w;
+            var ay = pts[i - 1][1] * _w;
+            var bx = pts[i][0] * _w;
+            var by = pts[i][1] * _w;
+            var cx = pts[i + 1][0] * _w;
+            var cy = pts[i + 1][1] * _w;
+            var lab = Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
+            var lbc = Math.sqrt((cx - bx) * (cx - bx) + (cy - by) * (cy - by));
+            var d = CORNER * _w;
+            if (d > lab / 2) {
+                d = lab / 2;
+            }
+            if (d > lbc / 2) {
+                d = lbc / 2;
+            }
+            var p1x = bx + (ax - bx) * d / lab;
+            var p1y = by + (ay - by) * d / lab;
+            var p2x = bx + (cx - bx) * d / lbc;
+            var p2y = by + (cy - by) * d / lbc;
+            for (var k = 0; k <= CORNER_STEPS; k++) {
+                var t = k.toFloat() / CORNER_STEPS;
+                var u = 1.0 - t;
+                out.add([u * u * p1x + 2 * u * t * bx + t * t * p2x,
+                          u * u * p1y + 2 * u * t * by + t * t * p2y]);
+            }
+        }
+        out.add([pts[n - 1][0] * _w, pts[n - 1][1] * _w]);
+        for (var j = 0; j < out.size() - 1; j++) {
+            dc.drawLine(out[j][0], out[j][1], out[j + 1][0], out[j + 1][1]);
         }
     }
 

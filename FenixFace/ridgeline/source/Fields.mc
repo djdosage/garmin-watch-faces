@@ -80,10 +80,57 @@ module Fields {
         return field(text, id, Metric.fraction(id));
     }
 
-    // The field's icon from the shared icon fonts, about s px tall, in colour c
-    function drawIcon(dc, id, x, y, s, c) {
-        // Icons picks its font from k: a 25*k/screenK px box, ink ~85% of it
-        var k = s / 0.85 / 25.0 * Icons.screenK;
+    // ---- icons, sized to the numbers beside them ----
+
+    // Ridgeline's icon font boxes, px on a 454 px screen (tools/make_icon_font.py
+    // OWN_BOXES), small to large, and the k that makes the shared Icons.font
+    // pick each one (it reads 25 * k / screenK against 24 and 28)
+    var BOXES = [24.0, 32.0, 39.0];
+    var BOX_K = [0.88, 1.04, 1.2];
+
+    // How much of its box each shared glyph's ink fills, [width, height]
+    // (measured from the generated fonts)
+    function glyphInk(id) {
+        if (id == Metric.HEART) { return [0.87, 0.74]; }
+        if (id == Metric.ACTIVE_CAL || id == Metric.TOTAL_CAL) { return [0.68, 0.71]; }
+        // the icon fonts also hold Crest's large bell under the same letter,
+        // and the watch draws that one
+        if (id == Metric.NOTIFS) { return [0.81, 1.0]; }
+        if (id == Metric.STEPS) { return [0.87, 0.94]; }
+        if (id == Metric.DISTANCE) { return [0.68, 0.84]; }
+        if (id == Metric.FLOORS) { return [0.87, 0.61]; }
+        if (id == Metric.INTENSITY || id == Metric.BODY_BATT) { return [0.61, 0.87]; }
+        if (id == Metric.STRESS) { return [0.94, 0.68]; }
+        if (id == Metric.BATTERY || id == BATTERY_DAYS) { return [0.94, 0.48]; }
+        if (id == Metric.SUN) { return [0.87, 0.68]; }
+        if (id == Metric.UV || id == SOLAR) { return [0.94, 0.94]; }
+        if (id == Metric.RUN_WEEK || id == Metric.RECOVERY) { return [0.68, 0.88]; }
+        if (id == Metric.BIKE_WEEK) { return [1.0, 0.68]; }
+        if (id == Metric.ALTITUDE) { return [0.81, 0.45]; }
+        if (id == Metric.NEXT_EVENT) { return [0.74, 0.87]; }
+        if (id == Metric.TRAINING) { return [0.84, 0.48]; }
+        return [0.9, 0.85];   // weather (varies with the conditions)
+    }
+
+    // The icon to draw beside numbers whose figures are cap px tall: its
+    // longer side about as long as the figures (the heart a bit more).
+    // Returns [k for drawIcon, its ink width in px].
+    function iconFit(id, cap) {
+        var ink = glyphInk(id);
+        var longer = ink[0] > ink[1] ? ink[0] : ink[1];
+        var want = cap * (id == Metric.HEART ? 1.2 : 1.05) / longer / Icons.screenK;
+        var best = 0;
+        for (var i = 1; i < BOXES.size(); i++) {
+            if ((BOXES[i] - want).abs() < (BOXES[best] - want).abs()) {
+                best = i;
+            }
+        }
+        return [BOX_K[best] * Icons.screenK, BOXES[best] * Icons.screenK * ink[0]];
+    }
+
+    // The field's icon from the shared icon fonts, centred on (x, y), in
+    // colour c, at the size iconFit chose (k)
+    function drawIcon(dc, id, x, y, k, c) {
         if (id == BATTERY_DAYS) {
             Metric.drawIconIn(dc, Metric.BATTERY, x, y, k, c);
         } else if (id == SOLAR) {

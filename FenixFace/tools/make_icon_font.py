@@ -45,6 +45,10 @@ BATTERY_FACES = FACES   # every face draws the large filled battery
 # Faces outside tools/make_fonts.py (system text fonts) that use only the icon
 # fonts, with their screen sizes. This script writes their fonts.xml too.
 ICONS_ONLY = {"ridgeline": [260, 280, 466]}
+# Box sizes (px on the 454 px screen) for a face whose icons sit beside
+# system-font numbers and are sized to match them, filed under the same
+# IconsS / IconsM / Icons ids as SIZES
+OWN_BOXES = {"ridgeline": (24, 32, 39)}
 FILLS = 21          # battery fill steps: 0, 5, ... 100 %
 
 # Material settings: Medium weight, the small optical size (sturdier strokes),
@@ -303,7 +307,10 @@ def build_all(out_dir, screen, face):
     """A face's icon fonts for one screen size; returns their fonts.xml entries and a report."""
     entries = []
     sizes = []
-    for font_id, file_name, box in SIZES:
+    boxes = OWN_BOXES.get(face)
+    for i, (font_id, file_name, box) in enumerate(SIZES):
+        if boxes:
+            box = boxes[len(SIZES) - 1 - i]   # SIZES runs large to small
         px = size_for(screen, box)
         if ("i", px) not in _CACHE:
             _CACHE[("i", px)] = icon_glyphs(px)
