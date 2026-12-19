@@ -12,10 +12,10 @@ module Cfg {
     // Body Battery graph, stress graph, heart rate.
     var DEFAULTS = [5, 7, 12, 17, 100, 4, 9, 10, 1];
 
-    // The shared accent palette (Palette.ACCENTS), in its order. It colours
-    // the hours (and the newest bar of a heart-rate, steps or altitude graph).
+    // The shared accent palette (Palette.ACCENTS), in its order. It marks the
+    // newest bar of a heart-rate, steps or altitude graph.
     var ACCENT_NAMES = ["Sage", "Glacier", "Ember", "Lime", "Coral", "Gold", "Violet", "White"];
-    const DEFAULT_ACCENT = 1;   // Glacier: a soft blue tint on the hours
+    const DEFAULT_ACCENT = 1;   // Glacier
 
     var slots = {};
     var accent = DEFAULT_ACCENT;

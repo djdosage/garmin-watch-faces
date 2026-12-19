@@ -22,10 +22,20 @@ class RidgelineView extends WatchUi.WatchFace {
     const INFO_RIGHT_X = 0.765;
     const INFO_RIGHT_W = 0.24;
 
-    const TIME_RIGHT_X = 0.575;   // right edge of the minutes
+    const TIME_RIGHT_X = 0.595;   // right edge of the minutes (AM/PM fits before the ring)
     const TIME_Y = 0.505;
-    const TIME_MAX_W = 0.52;      // widest time, "23:59"
-    const TIME_INK = 0.165;       // target digit height
+    const TIME_MAX_W = 0.565;     // widest time, "23:59"; the width sets the size
+    const TIME_INK = 0.20;        // largest digit height tried
+    const CAP_PER_SIZE = 0.65;    // Bionic Bold's figure height per font size
+
+    // The time's colours, as on Titan: hours and colon in silver (a vertical
+    // gradient, brightest a third of the way down), minutes white
+    const SILVER_TOP = 0x958E84;
+    const SILVER_HI = 0xDAD0C2;
+    const SILVER_LOW = 0x5F5A54;
+    const SILVER_HI_AT = 0.31;
+    const AMPM_INK = 0xBBB2A6;
+    const AOD_LEAD = 0x5E666E;    // always-on: hours and colon, dimmer than the minutes
 
     const RING_X = 0.835;
     const RING_Y = 0.53;
@@ -41,9 +51,10 @@ class RidgelineView extends WatchUi.WatchFace {
     const CHART_BOTTOM = 0.845;
     const BOTTOM_Y = 0.905;
 
-    // Starts a little down its slant from where each gauge arc ends (0.194,
-    // 0.205), so the arcs stand clear of it, as on the stock face.
-    var TOP_BRACKET = [[0.222, 0.228], [0.272, 0.268], [0.728, 0.268], [0.778, 0.228]];
+    var TOP_BRACKET = [[0.194, 0.205], [0.272, 0.268], [0.728, 0.268], [0.806, 0.205]];
+    // The gauge arcs end this many degrees short of the bracket's outer
+    // corners (136 and 44 degrees), leaving a gap as on the stock face.
+    const GAUGE_GAP = 4;
     var INFO_RULE = [[0.13, 0.292], [0.57, 0.292], [0.625, 0.387], [0.90, 0.387]];
     // ends short of the ring, whose lower left reaches x 0.774 at this height
     var DATE_RULE = [[0.13, 0.708], [0.40, 0.708], [0.45, 0.63], [0.745, 0.63]];
@@ -60,6 +71,7 @@ class RidgelineView extends WatchUi.WatchFace {
     var _accent = Graphics.COLOR_WHITE;
     var _timeFont = Graphics.FONT_NUMBER_HOT;
     var _ampmFont = Graphics.FONT_TINY;
+    var _timeCap = 0;   // figure height of the vector time font, 0 for a system font
     var _bars = {};
     var _barsAt = -100000;
 
@@ -146,19 +158,20 @@ class RidgelineView extends WatchUi.WatchFace {
         var r = p(GAUGE_RADIUS);
         dc.setPenWidth(imax(3, p(GAUGE_PEN)));
         dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
+        var outer = left ? 136 - GAUGE_GAP : 44 + GAUGE_GAP;   // where the fill starts
         if (left) {
-            dc.drawArc(c, c, r, Graphics.ARC_COUNTER_CLOCKWISE, 92, 136);
+            dc.drawArc(c, c, r, Graphics.ARC_COUNTER_CLOCKWISE, 92, outer);
         } else {
-            dc.drawArc(c, c, r, Graphics.ARC_COUNTER_CLOCKWISE, 44, 88);
+            dc.drawArc(c, c, r, Graphics.ARC_COUNTER_CLOCKWISE, outer, 88);
         }
         if (f != null && f[:frac] != null) {
-            var span = (clamp01(f[:frac]) * 44).toNumber();
+            var span = (clamp01(f[:frac]) * (44 - GAUGE_GAP)).toNumber();
             if (span >= 1) {
-                dc.setColor(ink(f), Graphics.COLOR_TRANSPARENT);
+                dc.setColor(arcInk(f), Graphics.COLOR_TRANSPARENT);
                 if (left) {
-                    dc.drawArc(c, c, r, Graphics.ARC_CLOCKWISE, 136, 136 - span);
+                    dc.drawArc(c, c, r, Graphics.ARC_CLOCKWISE, outer, outer - span);
                 } else {
-                    dc.drawArc(c, c, r, Graphics.ARC_COUNTER_CLOCKWISE, 44, 44 + span);
+                    dc.drawArc(c, c, r, Graphics.ARC_COUNTER_CLOCKWISE, outer, outer + span);
                 }
             }
         }
@@ -192,18 +205,16 @@ class RidgelineView extends WatchUi.WatchFace {
         dc.drawText(cx + s + gap, y, font, f[:text], Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    // A field's colour, for its icon and its gauge or ring. The shared rules
-    // (Metric.iconColor): a coral heart, a yellow sun for weather and
-    // sunrise/sunset, an orange flame, a grey bell. The watch battery by its
-    // level as on the other faces: green, amber at 30 %, coral at 15 %. Body
-    // Battery and stress in Garmin's level colours. Steps green, floors blue.
+    // A field's icon colour. The shared rules (Metric.iconColor): a coral
+    // heart, a yellow sun for weather and sunrise/sunset, an orange flame, a
+    // grey bell. As on Crest and Titan: steps, floors and intensity minutes
+    // grey until the day's goal is met, then green; the watch battery green,
+    // amber at 30 %, coral at 15 %; Body Battery and stress in Garmin's level
+    // colours.
     function ink(f) {
         var m = f[:icon];
-        if (m == Metric.STEPS) {
-            return Metric.themed(Palette.GREEN);
-        }
-        if (m == Metric.FLOORS) {
-            return Metric.themed(Palette.BLUE);
+        if (isGoal(m)) {
+            return goalMet(f) ? Metric.themed(Palette.GREEN) : Palette.SUBTLE;
         }
         if (m == Metric.BATTERY || m == Fields.BATTERY_DAYS) {
             var b = System.getSystemStats().battery / 100.0;
@@ -218,6 +229,22 @@ class RidgelineView extends WatchUi.WatchFace {
         return Metric.iconColor(m, _accent);
     }
 
+    // A gauge arc's fill: light grey for a goal not yet met, else the icon's colour
+    function arcInk(f) {
+        if (isGoal(f[:icon]) && !goalMet(f)) {
+            return Palette.BAR;
+        }
+        return ink(f);
+    }
+
+    function isGoal(m) {
+        return m == Metric.STEPS || m == Metric.FLOORS || m == Metric.INTENSITY;
+    }
+
+    function goalMet(f) {
+        return f[:frac] != null && f[:frac] >= 1.0;
+    }
+
     // AMOLED always-on (once a minute): only the time and date, dimmed, in
     // their usual places. Everything moves up to 2 px each way, to a new spot
     // every minute, so no pixel stays lit for long. Well under 10% of pixels.
@@ -225,18 +252,18 @@ class RidgelineView extends WatchUi.WatchFace {
         var ct = System.getClockTime();
         var dx = (ct.min % 5) - 2;
         var dy = ((ct.min / 5) % 5) - 2;
-        drawClock(dc, ct, p(TIME_RIGHT_X) + dx, p(TIME_Y) + dy, Graphics.COLOR_LT_GRAY, Graphics.COLOR_LT_GRAY, Graphics.COLOR_DK_GRAY);
+        drawClock(dc, ct, p(TIME_RIGHT_X) + dx, p(TIME_Y) + dy, true);
         drawDateAt(dc, p(DATE_X) + dx, p(DATE_Y) + dy, Graphics.COLOR_DK_GRAY);
     }
 
     function drawTime(dc) {
-        drawClock(dc, System.getClockTime(), p(TIME_RIGHT_X), p(TIME_Y), _accent, _fg, Graphics.COLOR_LT_GRAY);
+        drawClock(dc, System.getClockTime(), p(TIME_RIGHT_X), p(TIME_Y), false);
     }
 
-    // "H:MM", its right edge at `right` (hours in hourColor, ":MM" in
-    // color), then AM or PM (12-hour clock only) to its right, top-aligned
-    // with the digits.
-    function drawClock(dc, ct, right, y, hourColor, color, ampmColor) {
+    // "H:MM", its right edge at `right`: hours and colon in silver, minutes
+    // white (dimmed when `dim`), then AM or PM (12-hour clock only) to its
+    // right, top-aligned with the digits.
+    function drawClock(dc, ct, right, y, dim) {
         var is24 = System.getDeviceSettings().is24Hour;
         var h = ct.hour;
         if (!is24) {
@@ -248,19 +275,58 @@ class RidgelineView extends WatchUi.WatchFace {
         var hs = is24 ? h.format("%02d") : h.format("%d");
         var ms = ct.min.format("%02d");
         var just = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
-        var rest = ":" + ms;
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(right, y, _timeFont, rest, just);
-        dc.setColor(hourColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(right - dc.getTextWidthInPixels(rest, _timeFont), y, _timeFont, hs, just);
+        var lead = hs + ":";
+        var leadRight = right - dc.getTextWidthInPixels(ms, _timeFont);
+        dc.setColor(dim ? Palette.AOD_HOURS : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(right, y, _timeFont, ms, just);
+        if (dim) {
+            dc.setColor(AOD_LEAD, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(leadRight, y, _timeFont, lead, just);
+        } else if (_burnIn && _timeCap > 0) {
+            silver(dc, leadRight, y, lead);
+        } else {
+            // 64-colour (MIP) screens: one flat silver; a gradient would band
+            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(leadRight, y, _timeFont, lead, just);
+        }
         if (!is24) {
             var th = dc.getFontHeight(_timeFont);
             var ah = dc.getFontHeight(_ampmFont);
             var ay = y - (th * 0.3).toNumber() + (ah * 0.3).toNumber();
-            dc.setColor(ampmColor, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(dim ? Graphics.COLOR_DK_GRAY : AMPM_INK, Graphics.COLOR_TRANSPARENT);
             dc.drawText(right + p(0.018), ay, _ampmFont, ct.hour < 12 ? "AM" : "PM",
                         Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         }
+    }
+
+    // Right-aligned text in Titan's silver: drawn once per 3 px strip over the
+    // figures' height, each strip its own colour of the gradient.
+    function silver(dc, right, y, s) {
+        var asc = Graphics.getFontAscent(_timeFont);
+        var desc = Graphics.getFontDescent(_timeFont);
+        var baseline = y - (asc + desc) / 2 + asc;   // VCENTER centres ascent + descent
+        var y0 = baseline - _timeCap - 1;
+        var y1 = baseline + 1;
+        var n = (y1 - y0) / 3;
+        var just = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
+        for (var i = 0; i < n; i++) {
+            var a = y0 + (y1 - y0) * i / n;
+            var b = y0 + (y1 - y0) * (i + 1) / n;
+            var t = (i + 0.5) / n;
+            var c = t < SILVER_HI_AT ? mix(SILVER_TOP, SILVER_HI, t / SILVER_HI_AT)
+                                     : mix(SILVER_HI, SILVER_LOW, (t - SILVER_HI_AT) / (1.0 - SILVER_HI_AT));
+            dc.setClip(0, a, _w, b - a);
+            dc.setColor(c, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(right, y, _timeFont, s, just);
+        }
+        dc.clearClip();
+    }
+
+    function mix(a, b, t) {
+        var r = ((a >> 16) & 0xFF) + ((((b >> 16) & 0xFF) - ((a >> 16) & 0xFF)) * t);
+        var g = ((a >> 8) & 0xFF) + ((((b >> 8) & 0xFF) - ((a >> 8) & 0xFF)) * t);
+        var bl = (a & 0xFF) + (((b & 0xFF) - (a & 0xFF)) * t);
+        return (r.toNumber() << 16) | (g.toNumber() << 8) | bl.toNumber();
     }
 
     // The circle right of the time: icon above, value below, progress ring.
@@ -278,7 +344,7 @@ class RidgelineView extends WatchUi.WatchFace {
         var frac = f[:frac];
         if (frac != null) {
             var span = (clamp01(frac) * 360).toNumber();
-            dc.setColor(ink(f), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(_fg, Graphics.COLOR_TRANSPARENT);
             if (span >= 359) {
                 dc.drawCircle(x, y, r);
             } else if (span >= 1) {
@@ -379,10 +445,11 @@ class RidgelineView extends WatchUi.WatchFace {
         Icons.cloudInk = Palette.BAR; // weather: a gold sun, a light grey cloud
         var target = TIME_MAX_W * _w;
         var chosen = null;
+        _timeCap = 0;
         // The vector face Garmin's own number fonts are cut from, if present.
         if (Graphics has :getVectorFont) {
             try {
-                var size = (TIME_INK * _w / 0.72).toNumber();
+                var size = (TIME_INK * _w / CAP_PER_SIZE).toNumber();
                 while (size > 20 && chosen == null) {
                     var vf = Graphics.getVectorFont({ :face => ["BionicBold", "BionicSemiBold"], :size => size });
                     if (vf == null) {
@@ -391,6 +458,7 @@ class RidgelineView extends WatchUi.WatchFace {
                     if (dc.getTextWidthInPixels("23:59", vf) <= target) {
                         dc.getFontHeight(vf);
                         chosen = vf;
+                        _timeCap = (size * CAP_PER_SIZE).toNumber();
                     } else {
                         size = size - 2;
                     }

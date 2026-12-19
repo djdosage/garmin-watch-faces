@@ -30,11 +30,12 @@ SLOTS = [  # key, title, default (Metric id), chart?
     ("chartR", "Graph right", 10, True),   # stress
     ("bottom", "Bottom", 1, False),        # heart rate
 ]
-# The shared accent palette (Palette.ACCENTS); Glacier (1) is the default
+# The shared accent palette (Palette.ACCENTS); Glacier (1) is the default. It
+# marks the newest bar of a heart-rate, steps or altitude graph.
 ACCENTS = ["Sage", "Glacier", "Ember", "Lime", "Coral", "Gold", "Violet", "White"]
 
 strings = ['<strings>', '    <string id="AppName">Ridgeline</string>',
-           '    <string id="Accent">Hours colour</string>']
+           '    <string id="Accent">Accent colour</string>']
 for i, n in FIELDS:
     strings.append(f'    <string id="F{i}">{escape(n)}</string>')
 for key, title, _, _ in SLOTS:

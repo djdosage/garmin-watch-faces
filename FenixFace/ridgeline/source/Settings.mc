@@ -58,7 +58,7 @@ module SettingsMenu {
             var key = Cfg.SLOT_KEYS[i];
             menu.addItem(new WatchUi.MenuItem(Cfg.SLOT_NAMES[i], Fields.name(Cfg.slot(key)), key, null));
         }
-        menu.addItem(new WatchUi.MenuItem("Hours colour", Cfg.ACCENT_NAMES[Cfg.accent], "accent", null));
+        menu.addItem(new WatchUi.MenuItem("Accent", Cfg.ACCENT_NAMES[Cfg.accent], "accent", null));
         WatchUi.pushView(menu, new SettingsMenuDelegate(), WatchUi.SLIDE_IMMEDIATE);
     }
 }

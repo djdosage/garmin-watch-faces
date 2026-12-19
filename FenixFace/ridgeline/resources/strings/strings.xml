@@ -1,6 +1,6 @@
 <strings>
     <string id="AppName">Ridgeline</string>
-    <string id="Accent">Hours colour</string>
+    <string id="Accent">Accent colour</string>
     <string id="F0">Off</string>
     <string id="F1">Heart rate</string>
     <string id="F9">Body Battery</string>
