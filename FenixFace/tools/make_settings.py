@@ -189,6 +189,8 @@ FACES = {
         ],
         "extras": [
             ("HourStyle", "Hours", 0, ["Silver", "White", "Same as accent"]),
+            # the weather ring's rain clock: hours less likely than this stay dark
+            ("RainCutoff", "Weather ring: show rain from", 1, ["20% chance", "30% chance", "50% chance"]),
         ],
     },
 }

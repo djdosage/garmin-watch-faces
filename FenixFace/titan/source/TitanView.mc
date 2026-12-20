@@ -11,7 +11,7 @@ import Toybox.Weather;
 // Titan: matched to a fēnix 9 Pro render (store/fenix/reference.png). A big
 // square time in silver and white across the middle, between two steel bays
 // that run edge to edge: the top bay holds three slots (the middle one in its
-// own raised box), the bottom bay two slots either side of a ticked ring.
+// weather ring), the bottom bay two slots either side of a ticked ring.
 // Round the outside of each corner slot runs a ticked gauge that follows the
 // dial, then turns and runs flat along the bay's outer edge; it fills from
 // the middle of the dial outwards with that slot's progress (steps to goal,
@@ -76,7 +76,7 @@ class TitanView extends FaceKit {
     private const SIDE_X = 112;             // the corner slots' centres: 112 and 466 - 112
     private const TOP_ICON_Y = 97;
     private const TOP_VALUE_Y = 132;
-    private const MID_ICON_Y = 86;          // the top middle slot (in its box)
+    private const MID_ICON_Y = 86;          // the top middle slot (in its ring of ticks)
     private const MID_VALUE_Y = 116.5;
     private const LOW_VALUE_Y = 332.5;
     private const LOW_ICON_Y = 369.5;
@@ -96,6 +96,10 @@ class TitanView extends FaceKit {
     private var _fAmpm as WatchUi.FontResource;
     private var _ticks as Array<Array<String>> = [] as Array<Array<String>>;    // each gauge's glyphs
     private var _ringTicks as Array<String> = [] as Array<String>;
+    private var _rainFrom as Number = 30;   // rain this likely or more lights the weather ring
+    private var _wxTicks as Array<String> = [] as Array<String>;
+    private var _rain as Array<Number> = [] as Array<Number>;  // each weather tick's blue: 0 none, 1 to 3
+    private var _rainKey as Number = -1;    // the minute they were worked out for
 
     function initialize() {
         FaceKit.initialize(6);
@@ -109,6 +113,9 @@ class TitanView extends FaceKit {
     function loadSettings() as Void {
         FaceKit.loadSettings();
         _hourStyle = prop("HourStyle", 0);
+        var rf = prop("RainCutoff", 1);
+        _rainFrom = rf == 0 ? 20 : (rf == 2 ? 50 : 30);
+        _rainKey = -1;
     }
 
     function onLayout(dc as Dc) as Void {
@@ -142,6 +149,11 @@ class TitanView extends FaceKit {
             ring.add((0x200 + j).toChar().toString());
         }
         _ringTicks = ring;
+        var wx = [] as Array<String>;
+        for (var j = 0; j < TITAN_WX_XY.size() / 2; j++) {
+            wx.add((0x300 + j).toChar().toString());
+        }
+        _wxTicks = wx;
     }
 
     // ------------------------------------------------------------ the face
@@ -160,10 +172,10 @@ class TitanView extends FaceKit {
         gauge(dc, 2, 3);
         gauge(dc, 3, 5);
         ring(dc, 4, ds, cc);
+        weatherRing(dc, 1, ds, cc);
 
         date(dc, info, 0, false);
         slot(dc, 0, SIDE_X, TOP_ICON_Y, TOP_VALUE_Y, ds, cc);
-        slot(dc, 1, 233, MID_ICON_Y, MID_VALUE_Y, ds, cc);
         slot(dc, 2, 466 - SIDE_X, TOP_ICON_Y, TOP_VALUE_Y, ds, cc);
         slot(dc, 3, SIDE_X, LOW_ICON_Y, LOW_VALUE_Y, ds, cc);
         slot(dc, 5, 466 - SIDE_X, LOW_ICON_Y, LOW_VALUE_Y, ds, cc);
@@ -223,22 +235,104 @@ class TitanView extends FaceKit {
         var count = _ringTicks.size();
         var lit = f == null ? System.getClockTime().sec + 1
                             : Math.round((f > 1.0 ? 1.0 : (f < 0.0 ? 0.0 : f)) * count).toNumber();
+        ringTicks(dc, TITAN_RING_XY, _ringTicks, lit, slot);
+        // the value, with its icon under it (a red heart for the heart rate)
+        centred(dc, u(RING_X), u(RING_VALUE_Y), _fRing, value(m, ds, cc));
+        Metric.drawIconIn(dc, m, u(RING_X), u(RING_ICON_Y), _k * RING_ICON_K, ink(slot));
+        addZone(u(RING_X - RING_DISC), u(RING_Y - RING_DISC), u(RING_X + RING_DISC), u(RING_Y + RING_DISC), m);
+    }
+
+    // A ring's ticks (the bottom one's or the weather's) lit clockwise from 12
+    // o'clock up to tick lit, lit from above: brightest at 12 o'clock, dimmest at 6
+    private function ringTicks(dc as Dc, xy as Array<Number>, glyphs as Array<String>, lit as Number, slot as Number) as Void {
         var own = slot < _slotInk.size() ? _slotInk[slot] : -1;
-        for (var i = 0; i < count; i++) {
+        for (var i = 0; i < glyphs.size(); i++) {
             if (i < lit) {
-                // lit from above: brightest at 12 o'clock, dimmest at 6
                 var up = (1.0 + Math.cos(Math.toRadians(6.0 * i))) / 2.0;
                 dc.setColor(own >= 0 ? mix(mix(own, 0x000000, 0.35), own, up.toFloat())
                                      : mix(RING_BOTTOM, RING_TOP, up.toFloat()), T);
             } else {
                 dc.setColor(RING_UNLIT, T);
             }
-            dc.drawText(TITAN_RING_XY[2 * i], TITAN_RING_XY[2 * i + 1], _fTicks, _ringTicks[i], Graphics.TEXT_JUSTIFY_LEFT);
+            dc.drawText(xy[2 * i], xy[2 * i + 1], _fTicks, glyphs[i], Graphics.TEXT_JUSTIFY_LEFT);
         }
-        // the value, with its icon under it (a red heart for the heart rate)
-        text(dc, u(RING_X), u(RING_VALUE_Y), _fRing, value(m, ds, cc), J_CENTER, WHITE);
-        Metric.drawIconIn(dc, m, u(RING_X), u(RING_ICON_Y), _k * RING_ICON_K, ink(slot));
-        addZone(u(RING_X - RING_DISC), u(RING_Y - RING_DISC), u(RING_X + RING_DISC), u(RING_Y + RING_DISC), m);
+    }
+
+    // The top middle slot (icon over value) in its ring of ticks. For the
+    // weather the ring is a rain clock: its 60 ticks are the next 12 hours
+    // laid on the clock face, so rain due at 2 pm lights the ticks at 2
+    // o'clock, in three blues by its chance (possible from the cutoff set in
+    // the settings, likely from 50 %, expected from 70 %); less likely hours
+    // stay dark. For any other field the ring is lit to its level, as the
+    // bottom ring is.
+    private function weatherRing(dc as Dc, n as Number, ds as System.DeviceSettings, cc as Weather.CurrentConditions?) as Void {
+        var m = _slots[n];
+        if (m == Metric.OFF) {
+            return;
+        }
+        if (m == Metric.WEATHER) {
+            rain(cc);
+            var blue = Metric.themed(Palette.BLUE);
+            for (var i = 0; i < _wxTicks.size(); i++) {
+                var lv = i < _rain.size() ? _rain[i] : 0;
+                dc.setColor(lv == 3 ? blue : (lv == 2 ? mix(RING_UNLIT, blue, 0.7)
+                    : (lv == 1 ? mix(RING_UNLIT, blue, 0.42) : RING_UNLIT)), T);
+                dc.drawText(TITAN_WX_XY[2 * i], TITAN_WX_XY[2 * i + 1], _fTicks, _wxTicks[i], Graphics.TEXT_JUSTIFY_LEFT);
+            }
+        } else {
+            var f = Metric.fraction(m);
+            ringTicks(dc, TITAN_WX_XY, _wxTicks,
+                      f == null ? 0 : Math.round((f > 1.0 ? 1.0 : (f < 0.0 ? 0.0 : f)) * _wxTicks.size()).toNumber(), n);
+        }
+        slot(dc, n, 233, MID_ICON_Y, MID_VALUE_Y, ds, cc);
+    }
+
+    // Works out each tick's blue for the rain clock from the hourly forecast
+    // the phone sends, once a minute
+    private function rain(cc as Weather.CurrentConditions?) as Void {
+        var t0 = Time.now().value();
+        if (t0 / 60 == _rainKey) {
+            return;
+        }
+        _rainKey = t0 / 60;
+        var hours = [] as Array<Weather.HourlyForecast>;
+        if (Weather has :getHourlyForecast) {
+            var h = Weather.getHourlyForecast();
+            if (h != null) {
+                hours = h;
+            }
+        }
+        // each forecast hour's start, and its chance of rain
+        var starts = [] as Array<Number>;
+        var chances = [] as Array<Number or Null>;
+        for (var j = 0; j < hours.size(); j++) {
+            var ft = hours[j].forecastTime;
+            if (ft != null) {
+                starts.add(ft.value());
+                chances.add(hours[j].precipitationChance);
+            }
+        }
+        var now = cc != null ? cc.precipitationChance : null;
+        // before the forecast's first hour (or with no forecast, for the next
+        // hour) the chance now stands in
+        var first = starts.size() > 0 ? starts[0] : t0 + 3600;
+
+        // tick i is the 12 minutes from i * 12 past 12 o'clock; each shows
+        // that stretch's next time round, 0 to 12 hours ahead
+        var ct = System.getClockTime();
+        var dial = (ct.hour % 12) * 60 + ct.min;
+        var lv = [] as Array<Number>;
+        for (var i = 0; i < 60; i++) {
+            var t = t0 + ((i * 12 + 6 - dial + 720) % 720) * 60;
+            var c = t < first ? now : null;
+            for (var j = 0; j < starts.size() && c == null && t >= first; j++) {
+                if (t >= starts[j] && t < starts[j] + 3600) {
+                    c = chances[j];
+                }
+            }
+            lv.add(c == null || c < _rainFrom ? 0 : (c >= 70 ? 3 : (c >= 50 ? 2 : 1)));
+        }
+        _rain = lv;
     }
 
     // ------------------------------------------------------------ text
@@ -322,10 +416,24 @@ class TitanView extends FaceKit {
         }
         var cx = u(x);
         Metric.drawIconIn(dc, m, cx, u(iconY), _k * ICON_K, ink(slot));
-        text(dc, cx, u(valueY), _fData, value(m, ds, cc), J_CENTER, WHITE);
+        centred(dc, cx, u(valueY), _fData, value(m, ds, cc));
         var top = iconY < valueY ? iconY : valueY;
         var bottom = iconY < valueY ? valueY : iconY;
         addZone(cx - u(44), u(top - 20), cx + u(44), u(bottom + 16), m == Metric.WEATHER ? ZONE_WEATHER : m);
+    }
+
+    // A value in white centred on x; a temperature's figures are centred and
+    // its degree sign hangs to their right, so "63°" doesn't sit left of centre
+    private function centred(dc as Dc, x as Number, y as Number, font as WatchUi.FontResource, s as String) as Void {
+        var n = s.length();
+        var deg = s.find("°");
+        if (n > 1 && deg != null && deg == n - 1) {
+            var digits = s.substring(0, n - 1) as String;
+            text(dc, x, y, font, digits, J_CENTER, WHITE);
+            text(dc, x + (dc.getTextWidthInPixels(digits, font) + 1) / 2, y, font, "°", J_LEFT, WHITE);
+            return;
+        }
+        text(dc, x, y, font, s, J_CENTER, WHITE);
     }
 
     // "FRI 18" over the top bay

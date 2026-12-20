@@ -10,6 +10,10 @@
     <string id="HourStyle0">Silver</string>
     <string id="HourStyle1">White</string>
     <string id="HourStyle2">Same as accent</string>
+    <string id="RainCutoffTitle">Weather ring: show rain from</string>
+    <string id="RainCutoff0">20% chance</string>
+    <string id="RainCutoff1">30% chance</string>
+    <string id="RainCutoff2">50% chance</string>
     <string id="Slot1ColorTitle">Top left (with gauge): icon colour</string>
     <string id="Slot2ColorTitle">Top middle: icon colour</string>
     <string id="Slot3ColorTitle">Top right (with gauge): icon colour</string>

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Titan's background: everything on the face that never changes (the dial's
-ground, the two bays, the raised weather box, the ring's well), rendered once
+ground, the bottom bay, the heart-rate ring's well), rendered once
 here at 4x and drawn by the face as one bitmap.
 
 Why a bitmap: the fēnix 9 Pro draws 16-bit colour, so a dark gradient drawn
@@ -35,9 +35,6 @@ LOW_BAY = [(x, 466 - y) for x, y in TOP_BAY]
 BOX = (180, 64, 286, 138)               # the top bay's raised middle box
 RING = (233, 340, 55)                   # the heart-rate ring's well
 BAY_R = 231.0       # the bays end on this circle, just outside the gauges' ticks (229)
-WEATHER_RING = (233, 101, 41.0)         # round the weather (icon over temperature)
-RING_LINE = 1.6
-RING_INK = (0x55, 0x51, 0x4B)
 
 # ---- colours. As on Garmin's own face: one dark ground, a little lighter at the
 # top (where the light falls), near black from the time down; the bays are the
@@ -150,31 +147,32 @@ def bay(base, mask, fill, y0, y1, up, down, depth):
     return base
 
 
+def well(img, cx, cy, r):
+    """A ring's well: a dark groove, then black; its lower inside wall catches the light."""
+    w = disc(cx, cy, r)
+    img = lay(img, (0x04, 0x04, 0x04), soft(outline_out(w, 2.0), 0.5), 0.9)
+    img = Image.composite(solid((0, 0, 0)), img, w)
+    rim = ImageChops.multiply(band(w, 0, -1, 1.4), disc(cx, cy + 0.5, r))
+    img = lay(img, (0x32, 0x30, 0x2C), soft(rim, 0.4), 0.7)
+    inner = ImageChops.subtract(disc(cx, cy, r - 1.2), disc(cx, cy, r - 2.6))
+    return lay(img, (0x1B, 0x19, 0x17), soft(inner, 0.4), 0.8)
+
+
 def main():
     # ---- the ground: one smooth fall from dark grey at the top to near black
     img = vgrad(GROUND)
     inside = disc(233, 233, BAY_R)
 
     # ---- the top section: nothing behind it (the date, the top values and the
-    # gauges sit straight on black, as on Garmin's face), only a thin ring
-    # round the weather in the middle
-    wx, wy, wr = WEATHER_RING
-    ring = ImageChops.subtract(disc(wx, wy, wr + RING_LINE / 2), disc(wx, wy, wr - RING_LINE / 2))
-    img = lay(img, RING_INK, ring)
+    # gauges sit straight on black, as on Garmin's face; the face draws the
+    # weather's ring of ticks itself)
 
     # ---- the bottom bay, in shadow under the time
     low = ImageChops.multiply(poly(LOW_BAY), inside)
     img = bay(img, low, LOW_FILL, 310, 416, LOW_UP, LOW_DOWN, 0.8)
 
-    # ---- the ring's well: a dark groove, then black; its lower inside wall catches the light
-    cx, cy, r = RING
-    well = disc(cx, cy, r)
-    img = lay(img, (0x04, 0x04, 0x04), soft(outline_out(well, 2.0), 0.5), 0.9)
-    img = Image.composite(solid((0, 0, 0)), img, well)
-    rim = ImageChops.multiply(band(well, 0, -1, 1.4), disc(cx, cy + 0.5, r))
-    img = lay(img, (0x32, 0x30, 0x2C), soft(rim, 0.4), 0.7)
-    inner = ImageChops.subtract(disc(cx, cy, r - 1.2), disc(cx, cy, r - 2.6))
-    img = lay(img, (0x1B, 0x19, 0x17), soft(inner, 0.4), 0.8)
+    # ---- the heart-rate ring's well
+    img = well(img, *RING)
 
     # ---- down to size, a gentle vignette, black outside the dial
     img = img.resize((SIZE, SIZE), Image.LANCZOS)

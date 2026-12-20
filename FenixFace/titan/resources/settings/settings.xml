@@ -28,6 +28,13 @@
             <listEntry value="2">@Strings.HourStyle2</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.RainCutoff" title="@Strings.RainCutoffTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.RainCutoff0</listEntry>
+            <listEntry value="1">@Strings.RainCutoff1</listEntry>
+            <listEntry value="2">@Strings.RainCutoff2</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.Slot1" title="@Strings.Slot1Title">
         <settingConfig type="list">
             <listEntry value="0">@Strings.Metric0</listEntry>
