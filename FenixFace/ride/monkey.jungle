@@ -1,6 +1,5 @@
 project.manifest = manifest.xml
 
-# Ride is part 1 (RideView.part); ../ride2 builds part 2 from this source.
 # The release build leaves out the fixed sample rides (:demo, :dk0-2) used for screenshots;
 # demo*.jungle swap them in (tools/dev/ride_demo.sh).
-base.excludeAnnotations = demo;dk0;dk1;dk2;part2
+base.excludeAnnotations = demo;dk0;dk1;dk2

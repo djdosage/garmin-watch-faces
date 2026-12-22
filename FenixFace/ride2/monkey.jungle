@@ -1,7 +1,0 @@
-project.manifest = manifest.xml
-
-# Ride 2 is Ride's code with part 2 selected (RideView.part): cadence, distance, climb
-# and a status line in a short slot. Same source and fonts as ../ride.
-base.sourcePath = ../ride/source
-base.resourcePath = ../ride/resources/fonts;../ride/resources/drawables;resources
-base.excludeAnnotations = demo;dk0;dk1;dk2;part1

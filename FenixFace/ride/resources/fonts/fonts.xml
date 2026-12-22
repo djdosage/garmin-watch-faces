@@ -2,12 +2,14 @@
 <fonts>
     <font id="Big" filename="big.fnt" antialias="true"/>
     <font id="Mid" filename="mid.fnt" antialias="true"/>
-    <font id="Sub" filename="sub.fnt" antialias="true"/>
     <font id="Top" filename="top.fnt" antialias="true"/>
     <font id="Nav" filename="nav.fnt" antialias="true"/>
     <font id="Unit" filename="unit.fnt" antialias="true"/>
     <font id="Small" filename="small.fnt" antialias="true"/>
     <font id="Tiny" filename="tiny.fnt" antialias="true"/>
+    <font id="Live" filename="live.fnt" antialias="true"/>
+    <font id="Speed" filename="speed.fnt" antialias="true"/>
+    <font id="Fact" filename="fact.fnt" antialias="true"/>
     <font id="Icons" filename="icons.fnt" antialias="true"/>
     <font id="IconsS" filename="icons_s.fnt" antialias="true"/>
 </fonts>
