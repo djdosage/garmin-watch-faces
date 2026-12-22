@@ -23,13 +23,13 @@ import Toybox.WatchUi;
 //   heart-rate graph: the last 10 minutes
 //   cadence | L/R balance (from the power meter, over ANT+)
 //
+// Half screen (two equal fields, Garmin's Map field in the other):
+// clock | battery | riding time, speed | 3 s power, heart rate | cadence,
+// distance | climb. The numbers share one left edge and the symbols one right
+// column; no bars or averages.
+//
 // Full screen it uses the whole page; in a shorter slot (the top of the map
 // page) the same layout gets smaller; in a strip it shows speed, power, heart rate.
-//
-// The same source builds two fields (see part()): Ride, and Ride 2 (../ride2) for a
-// screen shared with Garmin's Map field, e.g. Ride 2 | Ride | Map in three slots:
-//   Ride in a slot:    speed | power | heart rate, each with its bar
-//   Ride 2 in a slot:  clock | battery | riding time over cadence | distance | climb
 class RideView extends WatchUi.DataField {
 
     // Cap heights of the fonts (tools/make_ride_fonts.py prints them), to set
@@ -41,7 +41,10 @@ class RideView extends WatchUi.DataField {
     private const CAP_UNIT = 22;
     private const CAP_SMALL = 17;
     private const CAP_TINY = 15;
-    private const CAP_SUB = 36;
+
+    private const CAP_LIVE = 69;
+    private const CAP_SPEED = 65;
+    private const CAP_FACT = 34;
 
     private const BAR = 7;          // bar thickness
     private const HIST = 120;       // graph samples: 10 minutes at one every 5 s
@@ -53,12 +56,14 @@ class RideView extends WatchUi.DataField {
 
     private var _big as FontResource?;
     private var _mid as FontResource?;
-    private var _sub as FontResource?;
     private var _top as FontResource?;
     private var _nav as FontResource?;
     private var _unit as FontResource?;
     private var _small as FontResource?;
     private var _tiny as FontResource?;
+    private var _live as FontResource?;
+    private var _speedF as FontResource?;
+    private var _fact as FontResource?;
     private var _icons as FontResource?;
     private var _iconsS as FontResource?;
 
@@ -182,12 +187,14 @@ class RideView extends WatchUi.DataField {
         if (_big == null) {
             _big = WatchUi.loadResource(Rez.Fonts.Big) as FontResource;
             _mid = WatchUi.loadResource(Rez.Fonts.Mid) as FontResource;
-            _sub = WatchUi.loadResource(Rez.Fonts.Sub) as FontResource;
             _top = WatchUi.loadResource(Rez.Fonts.Top) as FontResource;
             _nav = WatchUi.loadResource(Rez.Fonts.Nav) as FontResource;
             _unit = WatchUi.loadResource(Rez.Fonts.Unit) as FontResource;
             _small = WatchUi.loadResource(Rez.Fonts.Small) as FontResource;
             _tiny = WatchUi.loadResource(Rez.Fonts.Tiny) as FontResource;
+            _live = WatchUi.loadResource(Rez.Fonts.Live) as FontResource;
+            _speedF = WatchUi.loadResource(Rez.Fonts.Speed) as FontResource;
+            _fact = WatchUi.loadResource(Rez.Fonts.Fact) as FontResource;
             _icons = WatchUi.loadResource(Rez.Fonts.Icons) as FontResource;
             _iconsS = WatchUi.loadResource(Rez.Fonts.IconsS) as FontResource;
         }
@@ -396,10 +403,6 @@ class RideView extends WatchUi.DataField {
     (:dk1) private function demoKind() as Number { return 1; }
     (:dk2) private function demoKind() as Number { return 2; }
 
-    // Which field this build is: 1 = Ride, 2 = Ride 2 (picked by the jungle)
-    (:part1) private function part() as Number { return 1; }
-    (:part2) private function part() as Number { return 2; }
-
     // ------------------------------------------------------------------ drawing
 
     function onUpdate(dc as Dc) as Void {
@@ -420,8 +423,8 @@ class RideView extends WatchUi.DataField {
             page(dc, w, h, true);
         } else if (h >= 380) {
             page(dc, w, h, false);
-        } else if (part() == 2) {
-            ride2(dc, w, h);
+        } else if (h >= 240 && w >= 400) {
+            halfPage(dc, w, h);
         } else {
             strip(dc, w, h);
         }
@@ -485,6 +488,123 @@ class RideView extends WatchUi.DataField {
 
         // ride totals
         totals(dc, w, r2, h, full, metric);
+    }
+
+    // Half the screen, under (or over) Garmin's Map field: clock, battery and riding
+    // time, four live numbers as large as their cells allow, then distance and climb
+    private function halfPage(dc as Dc, w as Number, h as Number) as Void {
+        var c = w / 2;
+        var r1 = h * 98 / 299;
+        var r2 = (h - 2 * r1) / 2;
+        var y1 = r2;                             // speed | power
+        var y2 = y1 + r1;                        // heart rate | cadence
+        var y3 = y2 + r1;                        // distance | climb
+        var metric = isMetric();
+        var speed = _speed;
+        var power = _power;
+        var hr = _hr;
+        var cad = _cad;
+        var dist = _dist;
+        var asc = _ascent;
+        var pz = zone(power, _powerB);
+        var hz = zone(hr, _hrB);
+        var pcol = powerColour(pz);
+        var hcol = hrColour(hz);
+
+        liveCell(dc, 0, y1, c, r1, speed != null ? fmt1(speedIn(speed, metric)) : "--", _speedF as FontResource, CAP_SPEED,
+                 _fg, "A", iconColour(0), "", metric ? "km/h" : "mph");
+        liveCell(dc, c, y1, c, r1, power != null ? power.toString() : "--", _live as FontResource, CAP_LIVE,
+                 power != null ? pcol : _fg, "B", pcol, power != null ? "Z" + (pz + 1) : "", "W");
+        liveCell(dc, 0, y2, c, r1, hr != null ? hr.toString() : "--", _live as FontResource, CAP_LIVE,
+                 hr != null ? hcol : _fg, "C", hcol, hr != null ? "Z" + (hz + 1) : "", "bpm");
+        liveCell(dc, c, y2, c, r1, cad != null ? cad.toString() : "--", _live as FontResource, CAP_LIVE,
+                 _fg, "D", iconColour(3), "", "rpm");
+
+        var now = System.getClockTime();
+        factCell(dc, 0, y3, c, h - y3, dist != null ? fmt1(distIn(dist, metric)) : "--", metric ? "km" : "mi", "E", iconColour(4));
+        factCell(dc, c, y3, c, h - y3, asc != null ? thousands(metric ? asc : (asc * 3.28084 + 0.5).toNumber()) : "--",
+                 metric ? "m" : "ft", "F", iconColour(5));
+        var bw = 60;                              // the battery in the middle, equal cells either side
+        var sw = (w - bw) / 2;
+        clockCell(dc, 0, 0, sw, r2, now.hour, now.min);
+        batteryCell(dc, sw, 0, bw, r2);
+        rideTimeCell(dc, sw + bw, 0, sw, r2);
+
+        hline(dc, 0, w, y1);
+        hline(dc, 0, w, y2);
+        hline(dc, 0, w, y3);
+        vline(dc, c, y1, h);
+        vline(dc, sw, 0, y1);
+        vline(dc, sw + bw, 0, y1);
+    }
+
+    // A live number from the cell's left edge; symbol, zone and unit stacked in the right column
+    private function liveCell(dc as Dc, x as Number, y as Number, w as Number, h as Number, val as String,
+                              f as FontResource, cap as Number, col as Number, glyph as String, gcol as Number,
+                              zn as String, unit as String) as Void {
+        var uf = _unit as FontResource;
+        var uc = CAP_UNIT;
+        if (dc.getTextWidthInPixels(unit, uf) > 48) { uf = _small as FontResource; uc = CAP_SMALL; }   // km/h
+        var base = y + (h + CAP_LIVE) / 2;            // one baseline for every number and unit
+        var room = w - 5 - 49;
+        if (dc.getTextWidthInPixels(val, f) > room) { f = _big as FontResource; cap = CAP_BIG; }
+        if (dc.getTextWidthInPixels(val, f) > room) { f = _mid as FontResource; cap = CAP_MID; }
+        text(dc, x + 5, base - cap / 2, f, val, col, Graphics.TEXT_JUSTIFY_LEFT);
+        var cx = x + w - 26;
+        icon(dc, cx, base - CAP_LIVE + 9, glyph, gcol, _icons as FontResource);
+        if (zn.length() > 0) {
+            text(dc, cx, base - 23 - CAP_UNIT / 2, _unit as FontResource, zn, gcol, Graphics.TEXT_JUSTIFY_CENTER);
+        }
+        text(dc, cx, base - uc / 2, uf, unit, _grey, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    // A ride fact on the same left edge, its symbol in the same right column
+    private function factCell(dc as Dc, x as Number, y as Number, w as Number, h as Number, val as String,
+                              unit as String, glyph as String, gcol as Number) as Void {
+        var f = _fact as FontResource;
+        var cap = CAP_FACT;
+        var uw = unit.length() > 0 ? dc.getTextWidthInPixels(unit, _unit as FontResource) + 4 : 0;
+        if (dc.getTextWidthInPixels(val, f) + uw > w - 7 - 43) { f = _top as FontResource; cap = CAP_TOP; }
+        valueUnit(dc, x + 7, y + h / 2, val, f, cap, unit, _unit as FontResource, CAP_UNIT, _fg, Graphics.TEXT_JUSTIFY_LEFT);
+        icon(dc, x + w - 26, y + h / 2, glyph, gcol, _icons as FontResource);
+    }
+
+    // The clock on the left edge, its symbol over AM / PM beside it (24 h: the symbol alone)
+    private function clockCell(dc as Dc, x as Number, y as Number, w as Number, h as Number,
+                               hour as Number, min as Number) as Void {
+        var cy = y + h / 2;
+        text(dc, x + 6, cy, _fact as FontResource, clock(hour, min), _fg, Graphics.TEXT_JUSTIFY_LEFT);
+        var cx = x + w - 19;
+        if (System.getDeviceSettings().is24Hour) {
+            icon(dc, cx, cy, "G", _grey, _iconsS as FontResource);
+            return;
+        }
+        icon(dc, cx, cy - 9, "G", _grey, _iconsS as FontResource);
+        text(dc, cx, cy + 13, _small as FontResource, hour < 12 ? "AM" : "PM", _grey, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    // Riding time on its cell's left edge, its symbol at the right
+    private function rideTimeCell(dc as Dc, x as Number, y as Number, w as Number, h as Number) as Void {
+        var mv = duration(_moving);
+        var f = _fact as FontResource;
+        if (dc.getTextWidthInPixels(mv, f) > w - 6 - 24) { f = _top as FontResource; }      // 10 hours and up
+        text(dc, x + 6, y + h / 2, f, mv, _fg, Graphics.TEXT_JUSTIFY_LEFT);
+        icon(dc, x + w - 14, y + h / 2, "H", iconColour(7), _iconsS as FontResource);
+    }
+
+    // The Edge's battery: its symbol, filled to the level, over its %
+    private function batteryCell(dc as Dc, x as Number, y as Number, w as Number, h as Number) as Void {
+        var cx = x + w / 2;
+        var cy = y + h / 2;
+        var pct = System.getSystemStats().battery;
+        var n = ((pct + 2.5) / 5).toNumber();
+        if (n < 0) { n = 0; } else if (n > 20) { n = 20; }
+        icon(dc, cx, cy - 12, "J", _grey, _icons as FontResource);
+        icon(dc, cx, cy - 12, (0x100 + n).toChar().toString(), batteryColour(pct), _icons as FontResource);
+        var ps = pct.toNumber().toString() + "%";
+        var f = _unit as FontResource;
+        if (dc.getTextWidthInPixels(ps, f) > w - 8) { f = _small as FontResource; }     // 100%
+        text(dc, cx, cy + 11, f, ps, _fg, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     // Indoors: power and heart rate, each over its graph of the last 10 minutes;
@@ -735,7 +855,7 @@ class RideView extends WatchUi.DataField {
         }
     }
 
-    // The strip's three numbers: with big symbols in a slot of their own (Ride 1 above
+    // The strip's three numbers: with big symbols in a slot of their own (above
     // the map), small ones under a top row, none in a short strip
     private function stripCells(dc as Dc, third as Number, y0 as Number, by as Number, vals as Array<String>,
                                 metric as Boolean, pz as Number, hz as Number) as Void {
@@ -765,76 +885,6 @@ class RideView extends WatchUi.DataField {
                           vcol[i] as Number, Graphics.TEXT_JUSTIFY_CENTER);
             }
         }
-    }
-
-    // Ride 2 in a slot: a quiet status line (clock | battery | riding time), then
-    // cadence | distance | climb on the same thirds as Ride's speed | power | heart rate
-    private function ride2(dc as Dc, w as Number, h as Number) as Void {
-        var third = w / 3;
-        var y0 = 0;
-        if (h >= 150) {
-            statusLine(dc, third, 24);
-            hline(dc, 14, w - 14, 48);
-            y0 = 48;
-        }
-        var metric = isMetric();
-        var cad = _cad;
-        var dist = _dist;
-        var asc = _ascent;
-        var vals = [cad != null ? cad.toString() : "--",
-                    dist != null ? fmt1(distIn(dist, metric)) : "--",
-                    asc != null ? thousands(metric ? asc : (asc * 3.28084 + 0.5).toNumber()) : "--"];
-        var units = ["rpm", metric ? "km" : "mi", metric ? "m" : "ft"];
-        var glyphs = ["D", "E", "F"];
-        var sf = _small as FontResource;
-        for (var i = 0; i < 3; i++) {
-            var val = vals[i] as String;
-            var unit = units[i] as String;
-            // the number at 52 px, or 38 px when it won't fit its third
-            var vf = _sub as FontResource;
-            var vc = CAP_SUB;
-            if (dc.getTextWidthInPixels(val, vf) + 4 + dc.getTextWidthInPixels(unit, sf) > third - 12) {
-                vf = _top as FontResource;
-                vc = CAP_TOP;
-            }
-            var cx = i * third + third / 2;
-            if (h - y0 >= 110) {
-                // the symbol just above its number, the pair centred in the cell
-                var gt = y0 + (h - y0 - (32 + 12 + vc)) / 2;
-                icon(dc, cx, gt + 16, glyphs[i] as String, iconColour(i + 3), _icons as FontResource);
-                valueUnit(dc, cx, gt + 44 + vc / 2, val, vf, vc, unit, sf, CAP_SMALL, _fg, Graphics.TEXT_JUSTIFY_CENTER);
-            } else {
-                valueUnit(dc, cx, y0 + (h - y0) / 2, val, vf, vc, unit, sf, CAP_SMALL, _fg, Graphics.TEXT_JUSTIFY_CENTER);
-            }
-        }
-        vline(dc, third, y0 + 12, h - 10);
-        vline(dc, 2 * third, y0 + 12, h - 10);
-    }
-
-    // clock | battery | riding time, each centred in its third
-    private function statusLine(dc as Dc, third as Number, y as Number) as Void {
-        var f = _nav as FontResource;
-        var ic = _iconsS as FontResource;
-        var now = System.getClockTime();
-        var ck = clock(now.hour, now.min);
-        var cw = 26 + 6 + dc.getTextWidthInPixels(ck, f);
-        icon(dc, third / 2 - cw / 2 + 13, y, "G", _grey, ic);
-        text(dc, third / 2 - cw / 2 + 32, y, f, ck, _fg, Graphics.TEXT_JUSTIFY_LEFT);
-
-        var pct = System.getSystemStats().battery;
-        var n = ((pct + 2.5) / 5).toNumber();
-        if (n < 0) { n = 0; } else if (n > 20) { n = 20; }
-        var ps = pct.toNumber().toString();
-        var bw = 26 + 4 + dc.getTextWidthInPixels(ps, f) + 2 + dc.getTextWidthInPixels("%", _small as FontResource);
-        var bx = third + third / 2 - bw / 2 + 13;
-        icon(dc, bx, y, "J", _grey, ic);
-        icon(dc, bx, y, (0x100 + n).toChar().toString(), batteryColour(pct), ic);
-        valueUnit(dc, bx + 17, y, ps, f, CAP_NAV, "%", _small as FontResource, CAP_SMALL, _fg, Graphics.TEXT_JUSTIFY_LEFT);
-
-        var mv = duration(_moving);
-        var mw = 26 + 6 + dc.getTextWidthInPixels(mv, f);
-        icon(dc, 2 * third + third / 2 - mw / 2 + 13, y, "H", iconColour(7), ic);
-        text(dc, 2 * third + third / 2 - mw / 2 + 32, y, f, mv, _fg, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     // cadence | distance | ascent, under the strip's three cells

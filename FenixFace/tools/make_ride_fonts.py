@@ -11,6 +11,7 @@ Writes ride/resources/fonts/ and ride/resources/drawables/launcher_icon.png.
 """
 import math
 import os
+import re
 import sys
 
 from PIL import Image, ImageDraw
@@ -32,13 +33,34 @@ TEXT = mf.TEXT
 FONTS = [
     ("Big", "big", 700, 84, NUM),            # live numbers, full screen
     ("Mid", "mid", 700, 60, NUM),            # live numbers over the map; ride totals
-    ("Sub", "sub", 700, 52, NUM),            # Ride 2's cadence, distance, climb
     ("Top", "top", 700, 38, NUM + "%"),      # clock, riding time, distance to go, arrival
     ("Nav", "nav", 700, 30, TEXT),           # the same, smaller, over the map
     ("Unit", "unit", 700, 26, TEXT),         # units, the bars' labels, small facts
     ("Small", "small", 700, 20, TEXT),       # the same over the map; graph labels
     ("Tiny", "tiny", 700, 17, TEXT),         # the bars' labels in a strip
+    ("Live", "live", 700, 98, NUM),          # half screen: power, heart rate, cadence
+    ("Speed", "speed", 700, 92, NUM),        # half screen: speed
+    ("Fact", "fact", 700, 47, NUM),          # half screen: distance, climb, clock, riding time
 ]
+
+# The half-screen numbers are set tighter than the typeface, so the widest usual
+# values (34.4 mph, 444 W, 5:44:44) fit their cells without changing size:
+# px taken off each advance, as a fraction of the font's px
+TIGHT = {"live": (0.02, 0.07), "speed": (0.02, 0.07), "fact": (0.02, 0.06)}   # digits, .,:
+
+
+def tighten(name, px):
+    digit, point = TIGHT[name]
+    path = os.path.join(OUT, name + ".fnt")
+    with open(path, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    for i, line in enumerate(lines):
+        m = re.match(r"char id=(\d+)\b", line)
+        if m:
+            cut = round(px * (digit if chr(int(m[1])) in DIGITS else point))
+            lines[i] = re.sub(r"xadvance=(-?\d+)", lambda a: f"xadvance={int(a[1]) - cut}", line)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
 
 
 def crank(px):
@@ -96,6 +118,8 @@ def main():
     entries, report = [], []
     for font_id, name, weight, px, chars in FONTS:
         cap = mf.build(OUT, name, mf.load_font(BARLOW, weight, px), px, chars)
+        if name in TIGHT:
+            tighten(name, px)
         entries.append(f'    <font id="{font_id}" filename="{name}.fnt" antialias="true"/>')
         report.append(f"{name} {px}px/{cap}")
     for font_id, name, px in (("Icons", "icons", 32), ("IconsS", "icons_s", 26)):

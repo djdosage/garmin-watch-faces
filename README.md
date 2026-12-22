@@ -41,7 +41,7 @@ fēnix 9 Pro 51mm with sample data (`FenixFace/docs/previews/`).
 | `crest/`, `massif/`, `ridge/`, `titan/` | fēnix 9 Pro 51mm | The faces in use, on the shared engine |
 | [`ridgeline/`](FenixFace/ridgeline/) | fēnix 9 Pro 51mm, fenix 8 Solar 47mm / 51mm | Its own layout, on the shared data, icons and colours |
 | `alpine/`, `summit/`, `meridian/` | fēnix 8 / 9 | Earlier faces on the shared engine |
-| `ride/`, `ride2/` | Edge 850 | The Ride bike data field |
+| `ride/` | Edge 850 | The Ride bike data field |
 
 ## Building any face
 

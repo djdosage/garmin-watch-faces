@@ -10,7 +10,6 @@
 #   tools/build.sh beta all                beta store packages (separate beta app ids) in dist/beta
 #   tools/build.sh prg titan fenix9pro51mm   Titan (built for the fēnix 9 Pro 51mm only)
 #   tools/build.sh prg ride edge850        the Ride data field for the Edge 850 (sideload only)
-#   tools/build.sh prg ride2 edge850       Ride 2, its second half for a screen shared with the map
 #   tools/build.sh run ridgeline fenix9pro51mm   Ridgeline (its own code, not the shared engine;
 #                                                fēnix 9 Pro 51mm and fenix 8 Solar 47/51mm)
 #
@@ -32,7 +31,7 @@ ALL="alpine ridge summit massif meridian crest"
 WATCHES="fenix847mm fenix9pro51mm"   # fēnix 8 51mm (shares the 47mm build) and fēnix 9 Pro 51mm
 # Type-check level: strict for the shared-engine faces, gradual for Ridgeline, whose code isn't typed.
 level_of() { case "$1" in ridgeline) echo 1 ;; *) echo 3 ;; esac; }
-name_of() { case "$1" in alpine) echo Alpine ;; ridge) echo Ridge ;; summit) echo Summit ;; massif) echo Massif ;; meridian) echo Meridian ;; crest) echo Crest ;; titan) echo Titan ;; ride) echo Ride ;; ride2) echo Ride2 ;; ridgeline) echo Ridgeline ;; *) echo "unknown face: $1" >&2; exit 1 ;; esac; }
+name_of() { case "$1" in alpine) echo Alpine ;; ridge) echo Ridge ;; summit) echo Summit ;; massif) echo Massif ;; meridian) echo Meridian ;; crest) echo Crest ;; titan) echo Titan ;; ride) echo Ride ;; ridgeline) echo Ridgeline ;; *) echo "unknown face: $1" >&2; exit 1 ;; esac; }
 
 case "$cmd" in
     run)
