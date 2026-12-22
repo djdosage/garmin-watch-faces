@@ -23,9 +23,10 @@ import Toybox.WatchUi;
 //   heart-rate graph: the last 10 minutes
 //   cadence | L/R balance (from the power meter, over ANT+)
 //
-// Half screen (two equal fields, Garmin's Map field in the other): speed | 3 s power,
-// heart rate | cadence, distance | climb, clock | battery | riding time. The numbers share one
-// left edge and the symbols one right column; no bars or averages.
+// Half screen (two equal fields, Garmin's Map field in the other):
+// clock | battery | riding time, speed | 3 s power, heart rate | cadence,
+// distance | climb. The numbers share one left edge and the symbols one right
+// column; no bars or averages.
 //
 // Full screen it uses the whole page; in a shorter slot (the top of the map
 // page) the same layout gets smaller; in a strip it shows speed, power, heart rate.
@@ -489,13 +490,15 @@ class RideView extends WatchUi.DataField {
         totals(dc, w, r2, h, full, metric);
     }
 
-    // Half the screen, under (or over) Garmin's Map field: four live numbers as large as
-    // their cells allow, then the ride's four facts in two rows
+    // Half the screen, under (or over) Garmin's Map field: clock, battery and riding
+    // time, four live numbers as large as their cells allow, then distance and climb
     private function halfPage(dc as Dc, w as Number, h as Number) as Void {
         var c = w / 2;
         var r1 = h * 98 / 299;
-        var y = 2 * r1;
-        var r2 = (h - y) / 2;
+        var r2 = (h - 2 * r1) / 2;
+        var y1 = r2;                             // speed | power
+        var y2 = y1 + r1;                        // heart rate | cadence
+        var y3 = y2 + r1;                        // distance | climb
         var metric = isMetric();
         var speed = _speed;
         var power = _power;
@@ -508,31 +511,31 @@ class RideView extends WatchUi.DataField {
         var pcol = powerColour(pz);
         var hcol = hrColour(hz);
 
-        liveCell(dc, 0, 0, c, r1, speed != null ? fmt1(speedIn(speed, metric)) : "--", _speedF as FontResource, CAP_SPEED,
+        liveCell(dc, 0, y1, c, r1, speed != null ? fmt1(speedIn(speed, metric)) : "--", _speedF as FontResource, CAP_SPEED,
                  _fg, "A", iconColour(0), "", metric ? "km/h" : "mph");
-        liveCell(dc, c, 0, c, r1, power != null ? power.toString() : "--", _live as FontResource, CAP_LIVE,
+        liveCell(dc, c, y1, c, r1, power != null ? power.toString() : "--", _live as FontResource, CAP_LIVE,
                  power != null ? pcol : _fg, "B", pcol, power != null ? "Z" + (pz + 1) : "", "W");
-        liveCell(dc, 0, r1, c, r1, hr != null ? hr.toString() : "--", _live as FontResource, CAP_LIVE,
+        liveCell(dc, 0, y2, c, r1, hr != null ? hr.toString() : "--", _live as FontResource, CAP_LIVE,
                  hr != null ? hcol : _fg, "C", hcol, hr != null ? "Z" + (hz + 1) : "", "bpm");
-        liveCell(dc, c, r1, c, r1, cad != null ? cad.toString() : "--", _live as FontResource, CAP_LIVE,
+        liveCell(dc, c, y2, c, r1, cad != null ? cad.toString() : "--", _live as FontResource, CAP_LIVE,
                  _fg, "D", iconColour(3), "", "rpm");
 
         var now = System.getClockTime();
-        factCell(dc, 0, y, c, r2, dist != null ? fmt1(distIn(dist, metric)) : "--", metric ? "km" : "mi", "E", iconColour(4));
-        factCell(dc, c, y, c, r2, asc != null ? thousands(metric ? asc : (asc * 3.28084 + 0.5).toNumber()) : "--",
+        factCell(dc, 0, y3, c, h - y3, dist != null ? fmt1(distIn(dist, metric)) : "--", metric ? "km" : "mi", "E", iconColour(4));
+        factCell(dc, c, y3, c, h - y3, asc != null ? thousands(metric ? asc : (asc * 3.28084 + 0.5).toNumber()) : "--",
                  metric ? "m" : "ft", "F", iconColour(5));
         var bw = 60;                              // the battery in the middle, equal cells either side
         var sw = (w - bw) / 2;
-        clockCell(dc, 0, y + r2, sw, r2, now.hour, now.min);
-        batteryCell(dc, sw, y + r2, bw, r2);
-        rideTimeCell(dc, sw + bw, y + r2, sw, r2);
+        clockCell(dc, 0, 0, sw, r2, now.hour, now.min);
+        batteryCell(dc, sw, 0, bw, r2);
+        rideTimeCell(dc, sw + bw, 0, sw, r2);
 
-        hline(dc, 0, w, r1);
-        hline(dc, 0, w, y);
-        hline(dc, 0, w, y + r2);
-        vline(dc, c, 0, y + r2);
-        vline(dc, sw, y + r2, h);
-        vline(dc, sw + bw, y + r2, h);
+        hline(dc, 0, w, y1);
+        hline(dc, 0, w, y2);
+        hline(dc, 0, w, y3);
+        vline(dc, c, y1, h);
+        vline(dc, sw, 0, y1);
+        vline(dc, sw + bw, 0, y1);
     }
 
     // A live number from the cell's left edge; symbol, zone and unit stacked in the right column
