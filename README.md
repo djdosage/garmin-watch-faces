@@ -13,7 +13,7 @@ fēnix 9 Pro 51mm with sample data (`FenixFace/docs/previews/`).
 <td align="center" width="20%"><img src="FenixFace/docs/previews/crest.png" width="180" alt="Crest"><br><b>Crest</b><br><sub>Big time between four arc gauges, yesterday / today / tomorrow</sub></td>
 <td align="center" width="20%"><img src="FenixFace/docs/previews/massif.png" width="180" alt="Massif"><br><b>Massif</b><br><sub>Very wide time under a week strip, two rows of data</sub></td>
 <td align="center" width="20%"><img src="FenixFace/docs/previews/ridge.png" width="180" alt="Ridge"><br><b>Ridge</b><br><sub>Six goal rings around the clock and a 7-day history band</sub></td>
-<td align="center" width="20%"><img src="FenixFace/docs/previews/titan.png" width="180" alt="Titan"><br><b>Titan</b><br><sub>Silver square time between steel bays, ticked gauges, a rain clock round the weather</sub></td>
+<td align="center" width="20%"><img src="FenixFace/docs/previews/titan.png" width="180" alt="Titan"><br><b>Titan</b><br><sub>Silver square time between steel bays, ticked gauges, a 12-hour rain ring round the weather</sub></td>
 <td align="center" width="20%"><img src="FenixFace/docs/previews/ridgeline.png" width="180" alt="Ridgeline"><br><b>Ridgeline</b><br><sub>Stock-fēnix layout, Body Battery and stress graphs</sub></td>
 </tr>
 </table>

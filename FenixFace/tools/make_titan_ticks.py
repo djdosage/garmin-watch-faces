@@ -54,7 +54,7 @@ RING_X, RING_Y = 233.0, 340.0
 RING_IN, RING_OUT, RING_W = 45.0, 52.0, 2.2
 RING_TICKS = 60
 
-# ---- the weather ring round the top middle slot (the rain clock): 60 ticks
+# ---- the weather ring round the top middle slot (the rain ring): 60 ticks
 # too, smaller and finer, where the thin ring round the weather used to be
 WX_X, WX_Y = 233.0, 101.0
 WX_IN, WX_OUT, WX_W = 37.0, 42.5, 1.8

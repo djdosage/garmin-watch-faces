@@ -47,6 +47,7 @@ class TitanView extends FaceKit {
     private const RING_TOP = 0xB3AB9F;
     private const RING_BOTTOM = 0x78736A;
     private const RING_UNLIT = 0x42403B;
+    private const SNOW = 10;                // added to a weather tick's level when it's snow
 
     // ---- ink
     // the palette is Garmin's "iron": a warm steel with a faint brown cast
@@ -98,7 +99,7 @@ class TitanView extends FaceKit {
     private var _ringTicks as Array<String> = [] as Array<String>;
     private var _rainFrom as Number = 30;   // rain this likely or more lights the weather ring
     private var _wxTicks as Array<String> = [] as Array<String>;
-    private var _rain as Array<Number> = [] as Array<Number>;  // each weather tick's blue: 0 none, 1 to 3
+    private var _rain as Array<Number> = [] as Array<Number>;  // each weather tick: 0 dark, 1 to 3 rain, SNOW + 1 to 3 snow
     private var _rainKey as Number = -1;    // the minute they were worked out for
 
     function initialize() {
@@ -259,12 +260,13 @@ class TitanView extends FaceKit {
     }
 
     // The top middle slot (icon over value) in its ring of ticks. For the
-    // weather the ring is a rain clock: its 60 ticks are the next 12 hours
-    // laid on the clock face, so rain due at 2 pm lights the ticks at 2
-    // o'clock, in three blues by its chance (possible from the cutoff set in
-    // the settings, likely from 50 %, expected from 70 %); less likely hours
-    // stay dark. For any other field the ring is lit to its level, as the
-    // bottom ring is.
+    // weather the ring is the next 12 hours of rain and snow: the top is always now,
+    // whatever the time, and each of its 60 ticks clockwise is 12 minutes
+    // later (a quarter of the way round is 3 hours from now). A tick is lit
+    // blue for rain or white for snow, in one of three strengths by its chance
+    // (possible from the cutoff set in the settings, likely from 50 %,
+    // expected from 70 %); less likely hours stay dark. For any other field the ring is lit to its level, as
+    // the bottom ring is.
     private function weatherRing(dc as Dc, n as Number, ds as System.DeviceSettings, cc as Weather.CurrentConditions?) as Void {
         var m = _slots[n];
         if (m == Metric.OFF) {
@@ -273,10 +275,13 @@ class TitanView extends FaceKit {
         if (m == Metric.WEATHER) {
             rain(cc);
             var blue = Metric.themed(Palette.BLUE);
+            var white = Metric.themed(WHITE);
             for (var i = 0; i < _wxTicks.size(); i++) {
                 var lv = i < _rain.size() ? _rain[i] : 0;
-                dc.setColor(lv == 3 ? blue : (lv == 2 ? mix(RING_UNLIT, blue, 0.7)
-                    : (lv == 1 ? mix(RING_UNLIT, blue, 0.42) : RING_UNLIT)), T);
+                var c = lv > SNOW ? white : blue;
+                lv = lv % SNOW;
+                dc.setColor(lv == 3 ? c : (lv == 2 ? mix(RING_UNLIT, c, 0.7)
+                    : (lv == 1 ? mix(RING_UNLIT, c, 0.42) : RING_UNLIT)), T);
                 dc.drawText(TITAN_WX_XY[2 * i], TITAN_WX_XY[2 * i + 1], _fTicks, _wxTicks[i], Graphics.TEXT_JUSTIFY_LEFT);
             }
         } else {
@@ -287,7 +292,7 @@ class TitanView extends FaceKit {
         slot(dc, n, 233, MID_ICON_Y, MID_VALUE_Y, ds, cc);
     }
 
-    // Works out each tick's blue for the rain clock from the hourly forecast
+    // Works out each tick's light for the rain ring from the hourly forecast
     // the phone sends, once a minute
     private function rain(cc as Weather.CurrentConditions?) as Void {
         var t0 = Time.now().value();
@@ -302,37 +307,46 @@ class TitanView extends FaceKit {
                 hours = h;
             }
         }
-        // each forecast hour's start, and its chance of rain
+        // each forecast hour's start, its chance of rain or snow, and which
         var starts = [] as Array<Number>;
         var chances = [] as Array<Number or Null>;
+        var snows = [] as Array<Boolean>;
         for (var j = 0; j < hours.size(); j++) {
             var ft = hours[j].forecastTime;
             if (ft != null) {
                 starts.add(ft.value());
                 chances.add(hours[j].precipitationChance);
+                snows.add(snowy(hours[j].condition, hours[j].temperature));
             }
         }
         var now = cc != null ? cc.precipitationChance : null;
+        var nowSnow = cc != null && snowy(cc.condition, cc.temperature);
         // before the forecast's first hour (or with no forecast, for the next
         // hour) the chance now stands in
         var first = starts.size() > 0 ? starts[0] : t0 + 3600;
 
-        // tick i is the 12 minutes from i * 12 past 12 o'clock; each shows
-        // that stretch's next time round, 0 to 12 hours ahead
-        var ct = System.getClockTime();
-        var dial = (ct.hour % 12) * 60 + ct.min;
+        // tick i is the 12 minutes that start i * 12 minutes from now
         var lv = [] as Array<Number>;
         for (var i = 0; i < 60; i++) {
-            var t = t0 + ((i * 12 + 6 - dial + 720) % 720) * 60;
+            var t = t0 + (i * 12 + 6) * 60;
             var c = t < first ? now : null;
+            var snow = t < first && nowSnow;
             for (var j = 0; j < starts.size() && c == null && t >= first; j++) {
                 if (t >= starts[j] && t < starts[j] + 3600) {
                     c = chances[j];
+                    snow = snows[j];
                 }
             }
-            lv.add(c == null || c < _rainFrom ? 0 : (c >= 70 ? 3 : (c >= 50 ? 2 : 1)));
+            lv.add(c == null || c < _rainFrom ? 0 : (c >= 70 ? 3 : (c >= 50 ? 2 : 1)) + (snow ? SNOW : 0));
         }
         _rain = lv;
+    }
+
+    // Whether what falls would be snow: the forecast says so (snow, flurries,
+    // sleet, a wintry mix), or it names neither rain nor storm and it's freezing
+    private function snowy(cond as Number?, celsius as Numeric?) as Boolean {
+        var kind = cond == null ? 2 : Metric.weatherKind(cond);
+        return kind == 4 || (kind != 3 && kind != 5 && celsius != null && celsius.toFloat() <= 0.0);
     }
 
     // ------------------------------------------------------------ text
