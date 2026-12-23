@@ -19,7 +19,7 @@
     <property id="RestingCalories" type="number">0</property>
     <property id="Theme" type="number">0</property>
     <property id="HourStyle" type="number">0</property>
-    <property id="RainCutoff" type="number">1</property>
+    <property id="RainFrom" type="number">0</property>
     <property id="BatteryDays" type="boolean">false</property>
     <property id="DimAtNight" type="boolean">false</property>
 </properties>

@@ -49,15 +49,15 @@ CHAMFER = 112.8                         # and 3 px inside its chamfer (x - y = 1
 MIN_AREA = 20.0                         # a tick cut to less than ~60% of its 34 px² at either end is dropped
 MAX_TICKS = 40
 
-# ---- the ring
-RING_X, RING_Y = 233.0, 340.0
-RING_IN, RING_OUT, RING_W = 45.0, 52.0, 2.2
+# ---- the bottom ring (the heart rate and seconds)
+RING_X, RING_Y = 233.0, 342.0
+RING_IN, RING_OUT, RING_W = 37.0, 42.5, 1.8
 RING_TICKS = 60
 
 # ---- the weather ring round the top middle slot (the rain ring): 60 ticks
-# too, smaller and finer, where the thin ring round the weather used to be
-WX_X, WX_Y = 233.0, 101.0
-WX_IN, WX_OUT, WX_W = 37.0, 42.5, 1.8
+# too, in the bigger ring, midway between the date and the time
+WX_X, WX_Y = 233.0, 115.0
+WX_IN, WX_OUT, WX_W = 45.0, 52.0, 2.2
 
 
 def quad(cx, cy, a, r0, r1, w):

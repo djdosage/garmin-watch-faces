@@ -10,8 +10,8 @@ import Toybox.Weather;
 
 // Titan: matched to a fēnix 9 Pro render (store/fenix/reference.png). A big
 // square time in silver and white across the middle, between two steel bays
-// that run edge to edge: the top bay holds three slots (the middle one in its
-// weather ring), the bottom bay two slots either side of a ticked ring.
+// that run edge to edge: the top bay holds three slots (the middle one in the
+// big weather ring), the bottom bay two slots either side of a smaller ring.
 // Round the outside of each corner slot runs a ticked gauge that follows the
 // dial, then turns and runs flat along the bay's outer edge; it fills from
 // the middle of the dial outwards with that slot's progress (steps to goal,
@@ -38,16 +38,26 @@ class TitanView extends FaceKit {
     private const LIT_END = 0x989187;
     private const UNLIT = 0x4F4C46;
 
-    // ---- the ring
+    // ---- the bottom ring (the heart rate and seconds)
     private const RING_X = 233;
-    private const RING_Y = 340;
-    private const RING_DISC = 55;           // its well, in the background
-    private const RING_VALUE_Y = 333;
-    private const RING_ICON_Y = 362;
+    private const RING_Y = 342;
+    private const RING_DISC = 45;           // its well, in the background
+    private const RING_VALUE_Y = 332;
+    private const RING_ICON_Y = 356;
+    private const RING_ROOM = 35;           // the value stays inside this radius
     private const RING_TOP = 0xB3AB9F;
     private const RING_BOTTOM = 0x78736A;
     private const RING_UNLIT = 0x42403B;
-    private const SNOW = 10;                // added to a weather tick's level when it's snow
+    private const SNOW = 10;                // added to a weather tick's level when it's snow,
+    private const SLEET = 20;               // or sleet, ice or rain and snow mixed
+
+    // ---- the weather ring (the top middle slot)
+    private const WX_X = 233;
+    private const WX_Y = 115;
+    private const WX_DISC = 52;
+    private const WX_ICON_Y = 97;
+    private const WX_VALUE_Y = 131;
+    private const WX_ROOM = 43;
 
     // ---- ink
     // the palette is Garmin's "iron": a warm steel with a faint brown cast
@@ -77,8 +87,6 @@ class TitanView extends FaceKit {
     private const SIDE_X = 112;             // the corner slots' centres: 112 and 466 - 112
     private const TOP_ICON_Y = 97;
     private const TOP_VALUE_Y = 132;
-    private const MID_ICON_Y = 86;          // the top middle slot (in its ring of ticks)
-    private const MID_VALUE_Y = 116.5;
     private const LOW_VALUE_Y = 332.5;
     private const LOW_ICON_Y = 369.5;
     private const STATUS_Y = 431.5;
@@ -97,9 +105,9 @@ class TitanView extends FaceKit {
     private var _fAmpm as WatchUi.FontResource;
     private var _ticks as Array<Array<String>> = [] as Array<Array<String>>;    // each gauge's glyphs
     private var _ringTicks as Array<String> = [] as Array<String>;
-    private var _rainFrom as Number = 30;   // rain this likely or more lights the weather ring
+    private var _rainFrom as Number = 20;   // rain this likely or more lights the weather ring
     private var _wxTicks as Array<String> = [] as Array<String>;
-    private var _rain as Array<Number> = [] as Array<Number>;  // each weather tick: 0 dark, 1 to 3 rain, SNOW + 1 to 3 snow
+    private var _rain as Array<Number> = [] as Array<Number>;  // each weather tick: 0 dark, 1 to 3 rain, SNOW or SLEET + 1 to 3
     private var _rainKey as Number = -1;    // the minute they were worked out for
 
     function initialize() {
@@ -114,8 +122,8 @@ class TitanView extends FaceKit {
     function loadSettings() as Void {
         FaceKit.loadSettings();
         _hourStyle = prop("HourStyle", 0);
-        var rf = prop("RainCutoff", 1);
-        _rainFrom = rf == 0 ? 20 : (rf == 2 ? 50 : 30);
+        var rf = prop("RainFrom", 0);
+        _rainFrom = rf == 2 ? 50 : (rf == 1 ? 30 : 20);
         _rainKey = -1;
     }
 
@@ -238,7 +246,8 @@ class TitanView extends FaceKit {
                             : Math.round((f > 1.0 ? 1.0 : (f < 0.0 ? 0.0 : f)) * count).toNumber();
         ringTicks(dc, TITAN_RING_XY, _ringTicks, lit, slot);
         // the value, with its icon under it (a red heart for the heart rate)
-        centred(dc, u(RING_X), u(RING_VALUE_Y), _fRing, value(m, ds, cc));
+        var s = value(m, ds, cc);
+        centred(dc, u(RING_X), u(RING_VALUE_Y), ringFont(dc, s, 2, RING_VALUE_Y - RING_Y, RING_ROOM), s);
         Metric.drawIconIn(dc, m, u(RING_X), u(RING_ICON_Y), _k * RING_ICON_K, ink(slot));
         addZone(u(RING_X - RING_DISC), u(RING_Y - RING_DISC), u(RING_X + RING_DISC), u(RING_Y + RING_DISC), m);
     }
@@ -263,10 +272,11 @@ class TitanView extends FaceKit {
     // weather the ring is the next 12 hours of rain and snow: the top is always now,
     // whatever the time, and each of its 60 ticks clockwise is 12 minutes
     // later (a quarter of the way round is 3 hours from now). A tick is lit
-    // blue for rain or white for snow, in one of three strengths by its chance
-    // (possible from the cutoff set in the settings, likely from 50 %,
-    // expected from 70 %); less likely hours stay dark. For any other field the ring is lit to its level, as
-    // the bottom ring is.
+    // blue for rain, white for snow or violet for sleet and mixes, in one of
+    // three strengths by its chance (possible from the cutoff set in the
+    // settings, likely from 50 %, expected from 70 %); less likely hours stay
+    // dark. For any other field the ring is lit to its level, as the bottom
+    // ring is.
     private function weatherRing(dc as Dc, n as Number, ds as System.DeviceSettings, cc as Weather.CurrentConditions?) as Void {
         var m = _slots[n];
         if (m == Metric.OFF) {
@@ -276,9 +286,10 @@ class TitanView extends FaceKit {
             rain(cc);
             var blue = Metric.themed(Palette.BLUE);
             var white = Metric.themed(WHITE);
+            var violet = Metric.themed(Palette.VIOLET);
             for (var i = 0; i < _wxTicks.size(); i++) {
                 var lv = i < _rain.size() ? _rain[i] : 0;
-                var c = lv > SNOW ? white : blue;
+                var c = lv > SLEET ? violet : (lv > SNOW ? white : blue);
                 lv = lv % SNOW;
                 dc.setColor(lv == 3 ? c : (lv == 2 ? mix(RING_UNLIT, c, 0.7)
                     : (lv == 1 ? mix(RING_UNLIT, c, 0.42) : RING_UNLIT)), T);
@@ -289,7 +300,43 @@ class TitanView extends FaceKit {
             ringTicks(dc, TITAN_WX_XY, _wxTicks,
                       f == null ? 0 : Math.round((f > 1.0 ? 1.0 : (f < 0.0 ? 0.0 : f)) * _wxTicks.size()).toNumber(), n);
         }
-        slot(dc, n, 233, MID_ICON_Y, MID_VALUE_Y, ds, cc);
+        var s = value(m, ds, cc);
+        Metric.drawIconIn(dc, m, u(WX_X), u(WX_ICON_Y), _k * ICON_K, ink(n));
+        centred(dc, u(WX_X), u(WX_VALUE_Y), ringFont(dc, s, 0, WX_VALUE_Y - WX_Y, WX_ROOM), s);
+        addZone(u(WX_X - WX_DISC), u(WX_Y - WX_DISC), u(WX_X + WX_DISC), u(WX_Y + WX_DISC),
+                m == Metric.WEATHER ? ZONE_WEATHER : m);
+    }
+
+    // The largest font, from size number first down, in which a ring's value
+    // stays inside radius room when it is centred dy below the ring's centre
+    // (so "102°" or "15.3mi" doesn't run into the ticks)
+    private function ringFont(dc as Dc, s as String, first as Number, dy as Number, room as Number) as WatchUi.FontResource {
+        var fonts = [_fRing, _fDate, _fData, _fSmall] as Array<WatchUi.FontResource>;
+        var caps = [29, 22, 20, 15] as Array<Number>;       // their figures' heights
+        var deg = s.find("°");
+        var hang = deg != null && deg > 0 && deg == s.length() - 1;      // the degree sign hangs, as in centred()
+        var body = hang ? s.substring(0, s.length() - 1) as String : s;
+        var r2 = u(room) * u(room);
+        for (var i = first; i < fonts.size() - 1; i++) {
+            // the ink's furthest corners from the ring's centre (measured, as
+            // fractions of the cap): the figures', then the degree sign's
+            var cap = _u * caps[i];
+            var half = dc.getTextWidthInPixels(body, fonts[i]) / 2.0;
+            var x = half - 0.06 * cap;
+            var y = u(dy).abs() + cap / 2;
+            var fits = x * x + y * y <= r2;
+            if (hang) {
+                x = half + 0.42 * cap;
+                y = (u(dy) - 0.6 * cap).abs();
+                var y1 = (u(dy) - 0.3 * cap).abs();
+                y = y > y1 ? y : y1;
+                fits = fits && x * x + y * y <= r2;
+            }
+            if (fits) {
+                return fonts[i];
+            }
+        }
+        return _fSmall;
     }
 
     // Works out each tick's light for the rain ring from the hourly forecast
@@ -307,20 +354,21 @@ class TitanView extends FaceKit {
                 hours = h;
             }
         }
-        // each forecast hour's start, its chance of rain or snow, and which
+        // each forecast hour's start, its chance of rain or snow, and which:
+        // 0 for rain, SNOW or SLEET
         var starts = [] as Array<Number>;
         var chances = [] as Array<Number or Null>;
-        var snows = [] as Array<Boolean>;
+        var kinds = [] as Array<Number>;
         for (var j = 0; j < hours.size(); j++) {
             var ft = hours[j].forecastTime;
             if (ft != null) {
                 starts.add(ft.value());
                 chances.add(hours[j].precipitationChance);
-                snows.add(snowy(hours[j].condition, hours[j].temperature));
+                kinds.add(falling(hours[j].condition, hours[j].temperature));
             }
         }
         var now = cc != null ? cc.precipitationChance : null;
-        var nowSnow = cc != null && snowy(cc.condition, cc.temperature);
+        var nowKind = cc != null ? falling(cc.condition, cc.temperature) : 0;
         // before the forecast's first hour (or with no forecast, for the next
         // hour) the chance now stands in
         var first = starts.size() > 0 ? starts[0] : t0 + 3600;
@@ -330,23 +378,27 @@ class TitanView extends FaceKit {
         for (var i = 0; i < 60; i++) {
             var t = t0 + (i * 12 + 6) * 60;
             var c = t < first ? now : null;
-            var snow = t < first && nowSnow;
+            var kind = nowKind;
             for (var j = 0; j < starts.size() && c == null && t >= first; j++) {
                 if (t >= starts[j] && t < starts[j] + 3600) {
                     c = chances[j];
-                    snow = snows[j];
+                    kind = kinds[j];
                 }
             }
-            lv.add(c == null || c < _rainFrom ? 0 : (c >= 70 ? 3 : (c >= 50 ? 2 : 1)) + (snow ? SNOW : 0));
+            lv.add(c == null || c < _rainFrom ? 0 : (c >= 70 ? 3 : (c >= 50 ? 2 : 1)) + kind);
         }
         _rain = lv;
     }
 
-    // Whether what falls would be snow: the forecast says so (snow, flurries,
-    // sleet, a wintry mix), or it names neither rain nor storm and it's freezing
-    private function snowy(cond as Number?, celsius as Numeric?) as Boolean {
+    // What would fall: SLEET when the forecast names sleet, hail, ice, freezing
+    // rain or rain and snow together; SNOW when it names snow or flurries, or
+    // names neither rain nor storm and it's freezing; else 0, rain
+    private function falling(cond as Number?, celsius as Numeric?) as Number {
+        if (cond != null && [7, 10, 18, 19, 21, 34, 44, 47, 49, 50, 51].indexOf(cond) >= 0) {
+            return SLEET;
+        }
         var kind = cond == null ? 2 : Metric.weatherKind(cond);
-        return kind == 4 || (kind != 3 && kind != 5 && celsius != null && celsius.toFloat() <= 0.0);
+        return kind == 4 || (kind != 3 && kind != 5 && celsius != null && celsius.toFloat() <= 0.0) ? SNOW : 0;
     }
 
     // ------------------------------------------------------------ text

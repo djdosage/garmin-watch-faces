@@ -30,10 +30,10 @@ N = SIZE * SS
 
 # ---- geometry (466 px units)
 TOP_BAY = [(-20, 50), (167, 50), (181, 64), (285, 64), (299, 50), (486, 50), (486, 156),
-           (306, 156), (288, 138), (178, 138), (160, 156), (-20, 156)]
+           (295, 156), (277, 138), (189, 138), (171, 156), (-20, 156)]
 LOW_BAY = [(x, 466 - y) for x, y in TOP_BAY]
 BOX = (180, 64, 286, 138)               # the top bay's raised middle box
-RING = (233, 340, 55)                   # the heart-rate ring's well
+RING = (233, 342, 45)                   # the heart-rate ring's well (the bay's notch meets it)
 BAY_R = 231.0       # the bays end on this circle, just outside the gauges' ticks (229)
 
 # ---- colours. As on Garmin's own face: one dark ground, a little lighter at the
