@@ -57,7 +57,7 @@ RING_TICKS = 60
 # ---- the weather ring round the top middle slot (the rain ring): 60 ticks
 # too, in the bigger ring, midway between the date and the time
 WX_X, WX_Y = 233.0, 115.0
-WX_IN, WX_OUT, WX_W = 45.0, 52.0, 2.2
+WX_IN, WX_OUT, WX_W = 42.5, 49.0, 2.1
 
 
 def quad(cx, cy, a, r0, r1, w):

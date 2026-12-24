@@ -73,7 +73,7 @@ FACES = {
     # Microgramma, closest to Garmin's time font; tools/fonts/michroma, SIL OFL)
     # made as heavy as Garmin's, the text in Garmin's own Bionic, all sized by
     # CAP height here (the reference's on the 466 px screen:
-    # values 20 px, date 22, the ring's value 29, the bottom line 15), each
+    # values 20 px, date 22, the weather ring's value 26, the bottom line 15), each
     # with its width and stroke as fractions of the cap.
     "titan": [("Hours", "hours", {"time_ttf": "michroma/Michroma-Regular.ttf", "embolden": 0.05}, 80.4, DIGITS + ":", 40), STAND_IN,
               # the values, date, ring and bottom line in Garmin's own Bionic, as on
@@ -82,7 +82,7 @@ FACES = {
               ("Small", "small", {"ttf": "Bionic_Bold"}, 14.6, TEXT, 9),
               ("Tiny", "tiny", 700, 20, TEXT, 11),
               ("Date", "date", {"ttf": "Bionic_Bold"}, 21.4, TEXT, 12),
-              ("Ring", "ring", {"ttf": "Bionic_Bold"}, 28.3, TEXT, 16),
+              ("Ring", "ring", {"ttf": "Bionic_Bold"}, 25.5, TEXT, 16),
               # AM / PM, small under the minutes (11 px cap)
               ("Ampm", "ampm", {"ttf": "Bionic_Bold"}, 10.7, "AMP", 8)],
 }

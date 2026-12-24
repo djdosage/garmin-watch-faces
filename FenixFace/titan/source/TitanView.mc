@@ -54,10 +54,10 @@ class TitanView extends FaceKit {
     // ---- the weather ring (the top middle slot)
     private const WX_X = 233;
     private const WX_Y = 115;
-    private const WX_DISC = 52;
-    private const WX_ICON_Y = 97;
-    private const WX_VALUE_Y = 131;
-    private const WX_ROOM = 43;
+    private const WX_DISC = 49;
+    private const WX_ICON_Y = 96;           // the rain icon's drops, the lowest, end 9 px above the value
+    private const WX_VALUE_Y = 133;
+    private const WX_ROOM = 40;
 
     // ---- ink
     // the palette is Garmin's "iron": a warm steel with a faint brown cast
@@ -312,7 +312,7 @@ class TitanView extends FaceKit {
     // (so "102°" or "15.3mi" doesn't run into the ticks)
     private function ringFont(dc as Dc, s as String, first as Number, dy as Number, room as Number) as WatchUi.FontResource {
         var fonts = [_fRing, _fDate, _fData, _fSmall] as Array<WatchUi.FontResource>;
-        var caps = [29, 22, 20, 15] as Array<Number>;       // their figures' heights
+        var caps = [26, 22, 20, 15] as Array<Number>;       // their figures' heights
         var deg = s.find("°");
         var hang = deg != null && deg > 0 && deg == s.length() - 1;      // the degree sign hangs, as in centred()
         var body = hang ? s.substring(0, s.length() - 1) as String : s;
